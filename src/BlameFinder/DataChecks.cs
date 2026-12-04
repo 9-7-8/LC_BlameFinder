@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
     /// <summary>Bad data one mod left behind that another mod (or the game) trips over later. The stack of that later
     /// error names the mod that tripped, not the one that left the data; these checks name the one that left it.</summary>
@@ -29,7 +29,7 @@ namespace ErrorFinderMod
         {
             int bar = Text.IndexOf('|');
             string what = bar >= 0 ? Text.Substring(0, bar) : Text, effect = bar >= 0 ? " " + Text.Substring(bar + 1) : "";
-            return $"Bad data ({Area}): {what}" + (Culprit != null ? $"; added by {Culprit}{(How != null ? " " + How : "")}." : "; Error Finder couldn't tell which mod added it.") + effect;
+            return $"Bad data ({Area}): {what}" + (Culprit != null ? $"; added by {Culprit}{(How != null ? " " + How : "")}." : "; Blame Finder couldn't tell which mod added it.") + effect;
         }
     }
 
@@ -141,7 +141,7 @@ namespace ErrorFinderMod
 
         /// <summary>LethalLib's public registration lists (Items.shopItems, Items.scrapItems, Unlockables, Enemies):
         /// each entry has a modName, the name of the assembly that called LethalLib. Read with reflection, so
-        /// Error Finder doesn't need LethalLib.</summary>
+        /// Blame Finder doesn't need LethalLib.</summary>
         static void LoadRegistries()
         {
             owners = new Dictionary<UnityEngine.Object, string>();

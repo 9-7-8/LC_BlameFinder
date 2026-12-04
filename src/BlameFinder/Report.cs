@@ -6,13 +6,13 @@ using System.Text;
 using BepInEx;
 using BepInEx.Bootstrap;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
-    /// <summary>BepInEx/ErrorFinder-report.txt: plain text a player can paste into a bug report. Rewritten at most
+    /// <summary>BepInEx/BlameFinder-report.txt: plain text a player can paste into a bug report. Rewritten at most
     /// every few seconds while something changes, and when the game closes.</summary>
     internal static class Report
     {
-        internal static string FilePath => Path.Combine(Paths.BepInExRootPath, "ErrorFinder-report.txt");
+        internal static string FilePath => Path.Combine(Paths.BepInExRootPath, "BlameFinder-report.txt");
         static DateTime started = DateTime.Now;
 
         internal static void Write()
@@ -31,7 +31,7 @@ namespace ErrorFinderMod
             var s = new StringBuilder();
             var records = Errors.Snapshot().Where(r => r.Analysed).ToList();
             var counts = records.ToDictionary(r => r, Errors.CountOf);
-            s.AppendLine($"Error Finder {Plugin.Version} report");
+            s.AppendLine($"Blame Finder {Plugin.Version} report");
             s.AppendLine($"Written {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {Ago(DateTime.Now - started)} after the game started. Now: {Plugin.Phase}.");
             s.AppendLine($"Game version: {GameVersion ?? "not known yet"}. BepInEx plugins loaded: {ModIndex.PluginCount}.");
             s.AppendLine("Every distinct error since the game started, and the mod it most likely comes from. \"Most likely\" is a");
@@ -93,7 +93,7 @@ namespace ErrorFinderMod
                     var stack = StackLinesOf(r, lines);
                     if (stack.Count > 0)
                     {
-                        s.AppendLine(r.StackCaptured ? "    Stack when it was logged (Unity gave none; Error Finder took it):" : "    Stack:");
+                        s.AppendLine(r.StackCaptured ? "    Stack when it was logged (Unity gave none; Blame Finder took it):" : "    Stack:");
                         foreach (var l in stack) s.AppendLine("      " + l);
                     }
                     else s.AppendLine("    Stack: none");

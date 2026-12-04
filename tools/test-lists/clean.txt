@@ -1,1 +1,1 @@
-# Error Finder alone (nothing else)
+# Blame Finder alone (nothing else)

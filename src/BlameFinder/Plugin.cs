@@ -8,18 +8,18 @@ using BepInEx.Logging;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
-    /// <summary>Error Finder: names the mod most likely behind each error in the log. It listens to Unity's log and to
+    /// <summary>Blame Finder: names the mod most likely behind each error in the log. It listens to Unity's log and to
     /// BepInEx's, works out the blame from each error's stack trace (and Harmony's list of patches), scans every mod DLL
     /// at startup for methods this game version doesn't have, and checks the terminal, item list and moons for bad data
     /// one mod left for another to trip over. It adds one Warning line per distinct error and writes
-    /// BepInEx/ErrorFinder-report.txt. It never hides, filters or changes another mod's log lines, and patches nothing.</summary>
+    /// BepInEx/BlameFinder-report.txt. It never hides, filters or changes another mod's log lines, and patches nothing.</summary>
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.errorfinder", Name = "Error Finder", Version = "0.1.0";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.1.0";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;
@@ -36,7 +36,7 @@ namespace ErrorFinderMod
             ScanOn = Config.Bind("Parts", "Missing method scan", true, "At startup, on a background thread, check every mod DLL for methods, fields and types this game version (or the installed version of another mod) doesn't have. These cause \"MissingMethodException: Method not found\" errors that often have no stack trace. Restart the game after changing it.").Value;
             DataOn = Config.Bind("Parts", "Bad data checks", true, "When a scene loads, check the terminal's keywords and pages, the item list and the moons' enemy and scrap lists for empty entries that crash other mods, and name the mod that added them where possible (LethalLib's records). Restart the game after changing it.").Value;
             logLines = Config.Bind("Report", "Log lines", true, "Add one Warning line to the log for each distinct error (repeats are counted, not logged again), each missing method and each piece of bad data. Takes effect straight away.");
-            report = Config.Bind("Report", "Report file", true, "Write BepInEx/ErrorFinder-report.txt: every distinct error with its count, the likely mod, the reason, and the first lines of its stack. Plain text to paste into a bug report. Takes effect straight away.");
+            report = Config.Bind("Report", "Report file", true, "Write BepInEx/BlameFinder-report.txt: every distinct error with its count, the likely mod, the reason, and the first lines of its stack. Plain text to paste into a bug report. Takes effect straight away.");
             stackLines = Config.Bind("Report", "Stack lines", 8, new ConfigDescription("How many stack trace lines the report shows for each error. Takes effect straight away.", new AcceptableValueRange<int>(1, 40)));
             LethalConfigSupport.TryRegister(Config, "Names the mod most likely behind each error, and writes a report to paste into bug reports.", Logger, "Report/Log lines", "Report/Report file", "Report/Stack lines");
 
@@ -45,20 +45,20 @@ namespace ErrorFinderMod
                 Application.logMessageReceivedThreaded += Errors.OnUnityLog;
                 BepInEx.Logging.Logger.Listeners.Add(new Errors.Listener());
             }
-            var go = new GameObject("ErrorFinder");
+            var go = new GameObject("BlameFinder");
             DontDestroyOnLoad(go);
             go.hideFlags = HideFlags.HideAndDontSave;
             go.AddComponent<Runner>();
-            Log.LogInfo($"{Name} {Version} loaded. Report: BepInEx/ErrorFinder-report.txt");
+            Log.LogInfo($"{Name} {Version} loaded. Report: BepInEx/BlameFinder-report.txt");
         }
 
         static readonly HashSet<string> internalShown = new HashSet<string>();
 
-        /// <summary>Something in Error Finder itself went wrong: one Warning per part, never an Error.</summary>
+        /// <summary>Something in Blame Finder itself went wrong: one Warning per part, never an Error.</summary>
         internal static void Internal(string part, Exception e)
         {
             lock (internalShown) if (!internalShown.Add(part)) return;
-            try { Log?.LogWarning($"Error Finder couldn't do its {part}: {e.GetType().Name}: {e.Message}"); } catch { }
+            try { Log?.LogWarning($"Blame Finder couldn't do its {part}: {e.GetType().Name}: {e.Message}"); } catch { }
         }
 
         internal static string MissingText(MissingRef f, bool withMod)
@@ -91,7 +91,7 @@ namespace ErrorFinderMod
             SceneManager.sceneLoaded += (s, m) => { lastState = -1; try { UpdatePhase(); } catch { } };
             if (Plugin.DataOn) SceneManager.sceneLoaded += OnScene;
 #if DEBUG
-            if (Environment.GetCommandLineArgs().Contains("--error-finder-test")) StartCoroutine(SelfTest.Run());
+            if (Environment.GetCommandLineArgs().Contains("--blame-finder-test")) StartCoroutine(SelfTest.Run());
 #endif
             Application.quitting += () => { quitting = true; Plugin.Phase = "quitting"; };
         }

@@ -10,7 +10,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
     /// <summary>One distinct error (same kind, same first line, same first stack lines), however often it happened.</summary>
     internal sealed class ErrorRecord
@@ -36,7 +36,7 @@ namespace ErrorFinderMod
 
     /// <summary>Collects every error, exception and assert from Unity's log and every Error/Fatal from BepInEx's log
     /// sources. The handlers only count and queue (cheap, never throw, never log); the main thread works out the blame.
-    /// Nothing is ever removed from or changed in the log: Error Finder only adds its own Warning lines.</summary>
+    /// Nothing is ever removed from or changed in the log: Blame Finder only adds its own Warning lines.</summary>
     internal static class Errors
     {
         internal const int MaxDistinct = 2000;
@@ -124,7 +124,7 @@ namespace ErrorFinderMod
             while (budget-- > 0 && fresh.TryDequeue(out var r))
             {
                 try { Analyse(r); }
-                catch (Exception e) { r.Reason = "Error Finder couldn't read this one (" + e.GetType().Name + ")"; r.Analysed = true; }
+                catch (Exception e) { r.Reason = "Blame Finder couldn't read this one (" + e.GetType().Name + ")"; r.Analysed = true; }
                 if (r.WaitsForScan && !MissingScan.Done) { waiting.Add(r); continue; }
                 Log(r);
             }
@@ -162,7 +162,7 @@ namespace ErrorFinderMod
             foreach (var h in r.Hooks) s.Append("; hooking ").Append(h);
             foreach (var p in r.Patchers) s.Append("; mods patching ").Append(p);
             foreach (var h in r.Hints) s.Append("; ").Append(h);
-            s.Append(". Full list: BepInEx/ErrorFinder-report.txt");
+            s.Append(". Full list: BepInEx/BlameFinder-report.txt");
             return s.ToString();
         }
 

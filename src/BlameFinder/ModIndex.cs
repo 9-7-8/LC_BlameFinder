@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using BepInEx;
 using BepInEx.Bootstrap;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
     /// <summary>One installed mod, as a player would recognise it: the BepInEx plugin (name, GUID, version) and the
     /// Thunderstore package folder it came from (BepInEx/plugins/Author-Mod/ and that folder's manifest.json version).

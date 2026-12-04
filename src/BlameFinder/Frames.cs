@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
     /// <summary>One line of a stack trace, and what we could find out about it.</summary>
     internal sealed class Frame
@@ -48,7 +48,7 @@ namespace ErrorFinderMod
 
     /// <summary>Reads stack traces in both formats a Lethal Company log has: Unity's ("Ns.Type.Method (Args) (at
     /// file:line)") and Mono's exception text ("  at Ns.Type.Method () [0x00006] in &lt;guid&gt;:IL_0006"), and turns
-    /// System.Diagnostics stack traces Error Finder captures itself into the same frames.</summary>
+    /// System.Diagnostics stack traces Blame Finder captures itself into the same frames.</summary>
     internal static class Frames
     {
         static readonly Regex Patched = new Regex(@"\b(DMD|Hook|Trampoline)<([^:<>]+)::([^>]+)>", RegexOptions.Compiled);
@@ -133,7 +133,7 @@ namespace ErrorFinderMod
             if (f.Kind == CodeKind.Mod) f.Mod = ModIndex.ForAssembly(f.Asm);
         }
 
-        /// <summary>The frames of a stack Error Finder captured itself, without the logging calls on top
+        /// <summary>The frames of a stack Blame Finder captured itself, without the logging calls on top
         /// (Debug.LogError, ManualLogSource.LogError, Unity's callback and our own handler).</summary>
         internal static List<Frame> FromCaptured(StackTrace st, int max)
         {

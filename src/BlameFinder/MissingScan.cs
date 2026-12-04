@@ -10,7 +10,7 @@ using BepInEx;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
-namespace ErrorFinderMod
+namespace BlameFinderMod
 {
     /// <summary>One call (or field, or type) a mod uses that the installed game or mod doesn't have.</summary>
     internal sealed class MissingRef
@@ -43,7 +43,7 @@ namespace ErrorFinderMod
 
         internal static void Start()
         {
-            thread = new Thread(Run) { IsBackground = true, Name = "Error Finder scan", Priority = System.Threading.ThreadPriority.BelowNormal };
+            thread = new Thread(Run) { IsBackground = true, Name = "Blame Finder scan", Priority = System.Threading.ThreadPriority.BelowNormal };
             thread.Start();
         }
 

@@ -1,13 +1,13 @@
-# Error Finder
+# Blame Finder
 
 A BepInEx plugin for Lethal Company v81 that names the mod most likely behind each error in the log. It adds one
-Warning line per distinct error and writes `BepInEx/ErrorFinder-report.txt`. **It never hides, filters or changes
+Warning line per distinct error and writes `BepInEx/BlameFinder-report.txt`. **It never hides, filters or changes
 another line of the log, and it patches no game method.** This page is for developers and modders; players want the
 store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.errorfinder`, version 0.1.0. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.1.0. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 
@@ -15,7 +15,7 @@ store page.
 **Listening.** Two sources, so nothing is missed and nothing is counted twice:
 - Unity's `Application.logMessageReceivedThreaded`: every `Error`, `Exception` and `Assert`, with Unity's stack trace.
 - A BepInEx `ILogListener`: every `Error` and `Fatal` a plugin logs through a `ManualLogSource`. BepInEx's own copy of
-  Unity's log (source "Unity Log") and Error Finder's own source are skipped.
+  Unity's log (source "Unity Log") and Blame Finder's own source are skipped.
 
 **Cheap handlers.** The handler only builds a key (level, source, first message line with digits replaced, the first
 400 characters of the stack and of any "at ..." lines in the message), counts repeats under a lock, and queues new
@@ -65,11 +65,11 @@ while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShip
 
 **Log line** (Warning, never Error, so it never adds to a pack's error count), one per distinct error:
 ```
-[Warning:Error Finder] NullReferenceException in Terminal.Start (first seen in orbit): most likely DawnLib (TeamXiaolan-DawnLib 0.9.27), first mod code in the stack; hooking Terminal.Start in this stack: DawnLib; ... Full list: BepInEx/ErrorFinder-report.txt
+[Warning:Blame Finder] NullReferenceException in Terminal.Start (first seen in orbit): most likely DawnLib (TeamXiaolan-DawnLib 0.9.27), first mod code in the stack; hooking Terminal.Start in this stack: DawnLib; ... Full list: BepInEx/BlameFinder-report.txt
 ```
 
 ### 2. Report file (`Report.cs`)
-`BepInEx/ErrorFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
+`BepInEx/BlameFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
 (`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). Sections: header (game
 version from `GameNetworkManager.gameVersionNum`, plugin count, phase now), summary per mod sorted by count, missing
 methods, bad data, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
@@ -108,7 +108,7 @@ by reflection so there's no dependency. Each entry has a `modName` (the assembly
 back to it. Each problem is logged once (Warning) and listed in the report.
 
 ### 5. Settings
-BepInEx config `BepInEx/config/nine78.errorfinder.cfg`, also shown in LethalConfig when it's installed (soft
+BepInEx config `BepInEx/config/nine78.blamefinder.cfg`, also shown in LethalConfig when it's installed (soft
 dependency, `LethalConfigSupport.cs`, every setting with its description). All on by default.
 
 | Section | Setting | Default | Live? |
@@ -128,12 +128,12 @@ Unity's log callback, `SceneManager.sceneLoaded`/`activeSceneChanged` and `Appli
 
 ## Building
 `python -I tools/package_release.py` builds Release, checks the DLL has no test code (ilspycmd) and every on/off
-setting defaults to on, and makes `release/ErrorFinder-<version>.zip` (manifest, icon, store README, changelog,
+setting defaults to on, and makes `release/BlameFinder-<version>.zip` (manifest, icon, store README, changelog,
 licence, DLL; it checks the zip holds nothing else and no private names or paths). The icon is drawn by
 `tools/make_icon.py`. References: the game's Managed folder (Assembly-CSharp publicized), BepInEx core
 (BepInEx, 0Harmony, Mono.Cecil), LethalConfig.
 
 ## Testing
-`tools/test-run.sh <name> <list>` builds a throwaway `MB-ErrorFinder` profile from a mod list, installs the release
+`tools/test-run.sh <name> <list>` builds a throwaway `MB-BlameFinder` profile from a mod list, installs the release
 zip, runs the Modpack Builder smoke test (main menu, new save, land, die, ship leaves, quit, one player), and saves
 the log, the report and the smoke test's result to `test-logs/<name>/`. Every run is in [TESTING.md](TESTING.md).

@@ -45,6 +45,8 @@ Tested with automated runs of the game (one player, Lethal Company v81) with mod
 | Date | Run | Mods with it | Result |
 |---|---|---|---|
 | 2026-12-04 | Known errors 1 | MemeSoundboard, DawnLib, FasterItemDropship, VoodooEnemy, VileVendingMachine, ReservedItemSlotCore, ReservedFlashlightSlot | Right mod named for both errors that happened (DawnLib's terminal error, with a note pointing at MemeSoundboard's empty page; ReservedItemSlotCore's error when quitting). Scan: VoodooEnemy and VileVendingMachine flagged, 14 DLLs in 0.23 s. A false "bad data" report about one of the game's own items was fixed after this run. |
+| 2026-12-04 | Known errors 2 (with a self test) | Same | Same right answers, plus: an error with no stack trace was blamed on the right mod through the startup scan. The fixes from run 1 hold. |
+| 2026-12-04 | Alone | none | 0 errors, 0 exceptions; 16 ms added at startup. |
 
 </details>
 

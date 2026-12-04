@@ -1,0 +1,28 @@
+DONE
+4 exceptions, 0 errors
+
+   15.1 s  OK   reached the main menu
+   39.4 s  OK   new save, in the ship
+   83.1 s  OK   landed on 41 Experimentation (interior built: True)
+  106.1 s  OK   died
+  137.5 s  OK   ship took off, back in orbit
+  157.5 s  OK   alive again in orbit
+
+--- errors and exceptions ---
+[main menu] Exception: MissingMethodException: Method not found: void .EnemyAI.EnableEnemyMesh(bool,bool)
+    UnityEngine.Debug:LogException(Exception)
+    BlameFinderMod.<Run>d__0:MoveNext()
+    UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+[hosting] Exception: NullReferenceException: Object reference not set to an instance of an object
+    Dawn.TerminalCommandRegistration.AssignTerminalPriorites (On.Terminal+orig_Start orig, Terminal self) (at ./src/API/TerminalCommands/.TerminalCommandRegistration.cs:422)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?-62420096(Terminal)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?1533004614(Terminal)
+    LethalLib.Modules.Enemies.Terminal_Start (On.Terminal+orig_Start orig, Terminal self) (at ./Modules/Enemies.cs:141)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?1771269500(Terminal)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?-1239706278(Terminal)
+[ship leaving] Exception: NullReferenceException
+    MeteorShowers.MeteorUpdate (Meteor meteor) (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_01C6)
+    MeteorShowers.Update () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0034)
+[ship leaving] Exception: NullReferenceException
+    MeteorShowers.MeteorUpdate (Meteor meteor) (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_01C6)
+    MeteorShowers.Update () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0034)

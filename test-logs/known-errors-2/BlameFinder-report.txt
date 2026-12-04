@@ -1,0 +1,98 @@
+Blame Finder 0.1.0 report
+Written 2026-12-04 11:25:51, 2 min 31 s after the game started. Now: quitting.
+Game version: v81. BepInEx plugins loaded: 13.
+Every distinct error since the game started, and the mod it most likely comes from. "Most likely" is a
+best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.
+
+SUMMARY
+  LethalCompanyVileVendingMachine (MeatBallDemon-VileVendingMachine 1.1.2): 1 distinct error, 1 time
+  DawnLib (TeamXiaolan-DawnLib 0.9.27): 1 distinct error, 1 time
+  ReservedItemSlotCore (FlipMods-ReservedItemSlotCore 2.0.55): 1 distinct error, 1 time
+  No mod named: 2 distinct errors, 3 times
+  In total: 6 errors (5 distinct).
+
+MISSING METHODS, FIELDS AND TYPES (startup scan)
+  Checked 14 DLLs in 0.2 s.
+  VoodooEnemy (Cantan-VoodooEnemy 2.1.0):
+    calls EnemyAI.TargetClosestPlayer(float, bool, float), which this game version doesn't have (used in VoodooEnemyAI.DoAIInterval)
+    calls PlayerControllerB.HasLineOfSightToPosition(Vector3, float, int, float), which this game version doesn't have (used in VoodooEnemyAI.DoAIInterval)
+    calls PlayerControllerB.DropAllHeldItemsAndSync(), which this game version doesn't have (used in VoodooEnemyAI.TeleportPlayerToRandomPos)
+    calls RoundManager.PlayRandomClip(AudioSource, AudioClip[], bool, float, int), which this game version doesn't have (used in VoodooEnemyAI.TeleportPlayerToRandomPos)
+  LethalCompanyVileVendingMachine (MeatBallDemon-VileVendingMachine 1.1.2):
+    calls PlayerControllerB.HasLineOfSightToPosition(Vector3, float, int, float), which this game version doesn't have (used in <IncreaseFearLevelForArmGrab>d__51.MoveNext)
+    calls PlayerControllerB.KillPlayer(Vector3, bool, CauseOfDeath, int, Vector3), which this game version doesn't have (used in <KillTargetPlayer>d__52.MoveNext)
+    calls EnemyAI.EnableEnemyMesh(bool, bool), which this game version doesn't have (used in VileVendingMachineServer.Start, <PlacementSuccess>d__27.MoveNext)
+    uses EntranceTeleport.exitPoint (field), which this game version doesn't have (used in <>c.<GetDoorTeleports>b__28_0, <PlaceVendingMachine>d__26.MoveNext)
+  If that code runs, it fails with MissingMethodException, MissingFieldException or TypeLoadException. The mod needs an update for this game version.
+
+BAD DATA (left by one mod, often tripped over by another)
+  Bad data (terminal): 'info soundboard' leads to a page with no text (an unnamed node, displayText is null); added by Meme Soundboard (Flof-MemeSoundboard 1.1.2) (through LethalLib). Mods that read every terminal keyword can throw a NullReferenceException on it. (found in orbit)
+
+ERRORS BY MOD
+
+=== LethalCompanyVileVendingMachine (MeatBallDemon-VileVendingMachine 1.1.2): 1 distinct error, 1 time
+[1] MissingMethodException: 1 time, first seen starting up at 11:23:22
+    Exception from Unity's log: MissingMethodException: Method not found: void .EnemyAI.EnableEnemyMesh(bool,bool)
+    Why: most likely LethalCompanyVileVendingMachine: it calls EnemyAI.EnableEnemyMesh(bool, bool), which this game version doesn't have (startup scan)
+    Stack:
+      UnityEngine.Debug:LogException(Exception)
+      BlameFinderMod.<Run>d__0:MoveNext()
+      UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+=== DawnLib (TeamXiaolan-DawnLib 0.9.27): 1 distinct error, 1 time
+[2] NullReferenceException in Terminal.Start: 1 time, first seen in orbit at 11:23:52
+    Exception from Unity's log: NullReferenceException: Object reference not set to an instance of an object
+    Why: most likely DawnLib: first mod code in the stack
+    Also in the stack: LethalLib (Evaisa-LethalLib 1.2.0)
+    Hooking Terminal.Start in this stack: DawnLib, LethalLib
+    Note: the terminal check found bad data from Meme Soundboard, which may be the real cause
+    Stack:
+      Dawn.TerminalCommandRegistration.AssignTerminalPriorites (On.Terminal+orig_Start orig, Terminal self) (at ./src/API/TerminalCommands/.TerminalCommandRegistration.cs:422)
+      (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?-62420096(Terminal)
+      (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?1533004614(Terminal)
+      LethalLib.Modules.Enemies.Terminal_Start (On.Terminal+orig_Start orig, Terminal self) (at ./Modules/Enemies.cs:141)
+      (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?1771269500(Terminal)
+      (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?-1239706278(Terminal)
+      Dawn.EnemyRegistrationHandler.GrabModdedBestiaryNodes (On.Terminal+orig_Start orig, Terminal self) (at ./src/API/Enemies/.EnemyRegistrationHandler.cs:53)
+      (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?-1147993824(Terminal)
+
+=== ReservedItemSlotCore (FlipMods-ReservedItemSlotCore 2.0.55): 1 distinct error, 1 time
+[3] NullReferenceException in GameNetworkManager.SaveGameValues: 1 time, first seen quitting at 11:25:51
+    Error from Unity's log: Error while disconnecting: System.NullReferenceException: Object reference not set to an instance of an object
+    Why: most likely ReservedItemSlotCore: first mod code in the stack
+    Mods patching GameNetworkManager.SaveGameValues: ReservedItemSlotCore (postfix)
+    Stack:
+      at ReservedItemSlotCore.SessionManager.OnSaveGameValues () [0x00006] in <a5a5c84b4d39491da8ea7dd54b609721>:IL_0006
+      at (wrapper dynamic-method) GameNetworkManager.DMD<GameNetworkManager::SaveGameValues>(GameNetworkManager)
+      at GameNetworkManager.SaveGame () [0x00006] in <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0006
+      at GameNetworkManager.Disconnect () [0x00033] in <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0033
+      at GameNetworkManager.OnApplicationQuit () [0x00015] in <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0015
+
+=== No mod named: 2 distinct errors, 3 times
+[4] NullReferenceException in MeteorShowers.MeteorUpdate: 2 times, first seen while the ship was leaving 41 Experimentation at 11:25:11
+    Exception from Unity's log: NullReferenceException
+    Why: no mod code in the stack (only the game, Unity or BepInEx)
+    Stack:
+      MeteorShowers.MeteorUpdate (Meteor meteor) (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_01C6)
+      MeteorShowers.Update () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0034)
+[5] self test: an error logged with no stack: 1 time, first seen starting up at 11:23:22
+    Error from log source "BF self test": self test: an error logged with no stack
+    Why: no mod code in the stack (only the game, Unity or BepInEx) (log source "BF self test", not matched to a plugin)
+    Stack when it was logged (Unity gave none; Blame Finder took it):
+      BlameFinderMod.SelfTest+<Run>d__0.MoveNext (captured)
+      UnityEngine.SetupCoroutine.InvokeMoveNext (captured)
+
+PLUGINS (13)
+  Blame Finder 0.1.0 (nine78.blamefinder) from 9_7_8-BlameFinder 0.1.0
+  DawnLib 0.9.27 (com.github.teamxiaolan.dawnlib) from TeamXiaolan-DawnLib 0.9.27
+  DawnLib.Compatibility 0.9.27 (com.github.teamxiaolan.dawnlib.compatibility) from TeamXiaolan-DawnLib 0.9.27
+  DawnLib.DuskMod 0.9.27 (com.github.teamxiaolan.dawnlib.dusk) from TeamXiaolan-DawnLib 0.9.27
+  FasterItemDropship 1.3.1 (FlipMods.FasterItemDropship) from FlipMods-FasterItemDropship 1.3.1
+  LethalCompanyVileVendingMachine 1.1.2 (LethalCompanyVileVendingMachine) from MeatBallDemon-VileVendingMachine 1.1.2
+  LethalLib 1.2.0 (evaisa.lethallib) from Evaisa-LethalLib 1.2.0
+  Meme Soundboard 1.1.2.0 (florianbutz.memesoundboard) from Flof-MemeSoundboard 1.1.2
+  Modpack Builder smoke test 1.0.0 (modpackbuilder.smoketest) from ModpackBuilderSmokeTest
+  PathfindingLib 2.4.2 (Zaggy1024.PathfindingLib) from Zaggy1024-PathfindingLib 2.4.2
+  ReservedFlashlightSlot 2.0.10 (FlipMods.ReservedFlashlightSlot) from FlipMods-ReservedFlashlightSlot 2.0.10
+  ReservedItemSlotCore 2.0.55 (FlipMods.ReservedItemSlotCore) from FlipMods-ReservedItemSlotCore 2.0.55
+  VoodooEnemy 2.1.0 (VoodooEnemy) from Cantan-VoodooEnemy 2.1.0

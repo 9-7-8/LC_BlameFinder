@@ -1,0 +1,18 @@
+RESOLVED 16 mods ( 7 wanted + 9 dependencies )
+OK   Evaisa-HookGenPatcher 0.0.5 
+OK   MonoDetour-MonoDetour 0.7.1900 
+OK   MonoDetour-MonoDetour_BepInEx_5 0.7.1900 
+OK   Evaisa-LethalLib 1.2.0 
+OK   Flof-MemeSoundboard 1.1.2 
+OK   Evaisa-FixPluginTypesSerialization 1.1.4 
+OK   Zaggy1024-PathfindingLib 2.4.2 
+OK   Hamunii-DetourContext_Dispose_Fix 1.0.9 
+OK   Hamunii-AutoHookGenPatcher 1.1.1 
+OK   mattymatty-MonkeyInjectionLibrary 1.0.3 
+OK   TeamXiaolan-DawnLib 0.9.27 
+OK   FlipMods-FasterItemDropship 1.3.1 
+OK   Cantan-VoodooEnemy 2.1.0 
+OK   MeatBallDemon-VileVendingMachine 1.1.2 
+OK   FlipMods-ReservedItemSlotCore 2.0.55 
+OK   FlipMods-ReservedFlashlightSlot 2.0.10 
+DONE 16 installed, 0 failed: []

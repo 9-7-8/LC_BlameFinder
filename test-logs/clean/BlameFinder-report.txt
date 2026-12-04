@@ -1,0 +1,22 @@
+Blame Finder 0.1.0 report
+Written 2026-12-04 11:34:00, 2 min 29 s after the game started. Now: quitting.
+Game version: v81. BepInEx plugins loaded: 2.
+Every distinct error since the game started, and the mod it most likely comes from. "Most likely" is a
+best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.
+
+SUMMARY
+  No errors so far.
+  In total: 0 errors (0 distinct).
+
+MISSING METHODS, FIELDS AND TYPES (startup scan)
+  Checked 2 DLLs in 0.0 s.
+  Nothing missing: every installed mod only uses methods, fields and types this game and its installed mods have.
+
+BAD DATA (left by one mod, often tripped over by another)
+  None found in the terminal, item list or moons' spawn lists.
+
+ERRORS BY MOD
+
+PLUGINS (2)
+  Blame Finder 0.1.0 (nine78.blamefinder) from 9_7_8-BlameFinder 0.1.0
+  Modpack Builder smoke test 1.0.0 (modpackbuilder.smoketest) from ModpackBuilderSmokeTest

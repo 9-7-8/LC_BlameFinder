@@ -1,0 +1,20 @@
+- manifestVersion: 1
+  name: "BepInEx-BepInExPack"
+  authorName: "BepInEx"
+  websiteUrl: "https://github.com/BepInEx/BepInEx"
+  displayName: "BepInExPack"
+  description: "BepInEx pack for Mono Unity games. Preconfigured and ready to use."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1795804014609
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 5
+    minor: 4
+    patch: 2305
+  enabled: true

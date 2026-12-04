@@ -2,12 +2,12 @@
 
 A BepInEx plugin for Lethal Company v81 that names the mod most likely behind each error in the log. It adds one
 Warning line per distinct error and writes `BepInEx/BlameFinder-report.txt`. **It never hides, filters or changes
-another line of the log, and it patches no game method.** This page is for developers and modders; players want the
+another line of the log. Its only patch is a read-only prefix that notes the game's version.** This page is for developers and modders; players want the
 store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.blamefinder`, version 0.1.0. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.1.1. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 
@@ -71,7 +71,7 @@ while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShip
 ### 2. Report file (`Report.cs`)
 `BepInEx/BlameFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
 (`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). Sections: header (game
-version from `GameNetworkManager.gameVersionNum`, plugin count, phase now), summary per mod sorted by count, missing
+version, plugin count, phase now), summary per mod sorted by count, missing
 methods, bad data, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
 stack lines), and the plugin list with packages.
 
@@ -90,6 +90,15 @@ only if:
 References into assemblies that aren't installed are skipped: mods reference optional mods all the time. For the few
 DLLs with problems, the method bodies are read to say where each one is used. Results go to the log (Warning) and the
 report, and the time taken and the number of DLLs are logged.
+
+**What actually loaded, not what's on disk (0.1.1).** A preloader patcher can make the game load a fixed copy of a mod
+from somewhere else (the VoodooEnemy v81 Patch writes one to `BepInEx/cache/` and redirects `Assembly.LoadFile` to it),
+so the DLL under `plugins/` isn't the code that runs. For every DLL, the scan looks up the loaded assembly of the same
+name (taken when the scan starts, after every plugin has loaded): if its `Assembly.Location` is another file, that file
+is scanned instead (problems are still credited to the mod whose folder the original is in). If it was loaded from
+memory (no `Location`) and its module version ID differs from the file's, the file says nothing about what runs, so it
+isn't scanned. Both lists go in the log (Info) and the report, with paths shown from `BepInEx/` on (never the
+player's user folder). Nothing is special-cased for any one mod.
 
 This is the same check as the `ilpatch check` command we used for the Diversity fork, made to run inside the game.
 
@@ -123,7 +132,11 @@ dependency, `LethalConfigSupport.cs`, every setting with its description). All o
 No on-screen UI in this version.
 
 ## Game methods it patches
-None. It reads `StartOfRound`, `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
+| Method | Kind | Why |
+|---|---|---|
+| `GameNetworkManager.Awake` | Prefix, `Priority.First`, read only (`GameVersion.cs`, 0.1.1) | Notes `gameVersionNum` before other mods' patches change it. Some mods change it to keep modded lobbies apart (MoreCompany 1.14.0 adds 9950 in an `Awake` postfix, so v81 reads as 10031), and the report header used to show that number as the game version. The header now says `v81`, plus `mods changed the lobby version number to 10031` when it differs. Our own patch is left out of the "mods patching this method" lists. |
+
+Apart from that it reads `StartOfRound`, `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
 Unity's log callback, `SceneManager.sceneLoaded`/`activeSceneChanged` and `Application.quitting`.
 
 ## Building

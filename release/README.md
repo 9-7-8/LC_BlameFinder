@@ -9,7 +9,7 @@ Install it, play, and open `BepInEx/BlameFinder-report.txt`. It works on its own
 - **A culprit for every error.** One extra line in the log for each *different* error, e.g.
   `NullReferenceException in GameNetworkManager.SaveGameValues (first seen quitting): most likely ReservedItemSlotCore (FlipMods-ReservedItemSlotCore 2.0.x), first mod code in the stack; mods patching GameNetworkManager.SaveGameValues: ReservedItemSlotCore (postfix)`
 - **No spam.** An error that happens 3,000 times is counted, not repeated. Blame Finder's own lines are warnings, so it never adds to your error count.
-- **Broken mods found before they crash.** At startup, on a background thread, it checks every mod for methods this game version doesn't have any more. That's the cause of most *"MissingMethodException: Method not found"* errors after a game update, which usually come with **no stack trace at all**, so nothing else can tell you which mod it was. Blame Finder names it, and the method.
+- **Broken mods found before they crash.** At startup, on a background thread, it checks every mod for methods this game version doesn't have any more. That's the cause of most *"MissingMethodException: Method not found"* errors after a game update, which usually come with **no stack trace at all**, so nothing else can tell you which mod it was. Blame Finder names it, and the method. It checks the code the game really loaded, so a mod that a patch fixes as it loads isn't wrongly listed.
 - **The mod that left the mess, not just the one that tripped over it.** Sometimes mod A registers something broken (say, a terminal page with no text) and mod B crashes on it later. The error only names B. Blame Finder checks the terminal, the item list and the moons' enemy and scrap lists for that kind of bad data and names A where it can.
 - **Every mod patching the method that failed.** When the error is inside game code that other mods have patched, it lists them (prefix, postfix, transpiler).
 - **A report you can paste into a bug report.** `BepInEx/BlameFinder-report.txt`: every distinct error with how often it happened, when (main menu, in orbit, landing, on the moon, ship leaving, quitting), the likely mod and the reason, the first lines of its stack, the missing methods, the bad data and your plugin list. Give it to the mod's author, or to whoever helps you fix your modpack.
@@ -20,7 +20,7 @@ Install it, play, and open `BepInEx/BlameFinder-report.txt`. It works on its own
 - **It doesn't fix errors.** It tells you where to look.
 - **"Most likely" is a best guess.** It's the first mod code in the stack trace, and the report always says why it picked that mod. A library (LethalLib, DawnLib...) is sometimes named when the real mistake is in the mod that called it: read the "also in the stack" and "note" lines.
 - No on-screen window yet: it's the log and the report file.
-- It changes nothing in the game and patches no game code.
+- It changes nothing in the game. Its only patch reads the game's version number as the game starts, before other mods change it.
 
 ## Settings
 
@@ -47,6 +47,7 @@ Tested with automated runs of the game (one player, Lethal Company v81) with mod
 | 2026-12-04 | Known errors 1 | MemeSoundboard, DawnLib, FasterItemDropship, VoodooEnemy, VileVendingMachine, ReservedItemSlotCore, ReservedFlashlightSlot | Right mod named for both errors that happened (DawnLib's terminal error, with a note pointing at MemeSoundboard's empty page; ReservedItemSlotCore's error when quitting). Scan: VoodooEnemy and VileVendingMachine flagged, 14 DLLs in 0.23 s. A false "bad data" report about one of the game's own items was fixed after this run. |
 | 2026-12-04 | Known errors 2 (with a self test) | Same | Same right answers, plus: an error with no stack trace was blamed on the right mod through the startup scan. The fixes from run 1 hold. |
 | 2026-12-04 | Alone | none | 0 errors, 0 exceptions; 16 ms added at startup. |
+| 2026-12-04 | Preloader patch and lobby version (0.1.1) | VoodooEnemy with and without its v81 patch, VileVendingMachine, MoreCompany, Coroner, Pegasus in a Jar | With the patch, VoodooEnemy is no longer listed (the fixed copy is checked); without it, it is. VileVendingMachine listed both times. Game version shows v81 with MoreCompany (0.1.0 showed 10031). |
 
 </details>
 

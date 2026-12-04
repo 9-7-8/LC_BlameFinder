@@ -14,12 +14,12 @@ namespace BlameFinderMod
     /// BepInEx's, works out the blame from each error's stack trace (and Harmony's list of patches), scans every mod DLL
     /// at startup for methods this game version doesn't have, and checks the terminal, item list and moons for bad data
     /// one mod left for another to trip over. It adds one Warning line per distinct error and writes
-    /// BepInEx/BlameFinder-report.txt. It never hides, filters or changes another mod's log lines, and patches nothing.</summary>
+    /// BepInEx/BlameFinder-report.txt. It never hides, filters or changes another mod's log lines; its only patch (GameVersion.cs) just reads the game's version.</summary>
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.1.0";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.1.1";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;
@@ -45,6 +45,7 @@ namespace BlameFinderMod
                 Application.logMessageReceivedThreaded += Errors.OnUnityLog;
                 BepInEx.Logging.Logger.Listeners.Add(new Errors.Listener());
             }
+            GameVersion.Watch(new HarmonyLib.Harmony(Guid));
             var go = new GameObject("BlameFinder");
             DontDestroyOnLoad(go);
             go.hideFlags = HideFlags.HideAndDontSave;
@@ -114,7 +115,7 @@ namespace BlameFinderMod
         void Update()
         {
             try { UpdatePhase(); } catch { }
-            if (Report.GameVersion == null) try { if (GameNetworkManager.Instance != null) Report.GameVersion = "v" + GameNetworkManager.Instance.gameVersionNum; } catch { }
+            if (Report.GameVersion == null) try { Report.GameVersion = GameVersion.Text(); } catch { }
             try { Errors.Process(50); } catch (Exception e) { Plugin.Internal("error handling", e); }
             if (Plugin.ScanOn && MissingScan.Done && !scanLogged) { scanLogged = true; LogScan(); }
             if (Errors.Dirty && Time.realtimeSinceStartup - lastWrite > 5f)
@@ -154,6 +155,11 @@ namespace BlameFinderMod
             lock (MissingScan.Found) found = MissingScan.Found.ToList();
             if (Plugin.LogLines)
                 foreach (var f in found) Plugin.Log.LogWarning(Plugin.MissingText(f, true) + ". If that code runs, it fails; the mod needs an update.");
+            lock (MissingScan.Found)
+            {
+                if (MissingScan.LoadedFromElsewhere.Count > 0) Plugin.Log.LogInfo("Missing method scan checked these as the game loaded them, not as they are on disk: " + string.Join(", ", MissingScan.LoadedFromElsewhere) + ".");
+                if (MissingScan.LoadedFromMemory.Count > 0) Plugin.Log.LogInfo("Missing method scan skipped these (loaded from memory as a different build than the file): " + string.Join(", ", MissingScan.LoadedFromMemory) + ".");
+            }
             Plugin.Log.LogInfo($"Missing method scan: {MissingScan.Files} DLLs checked in {MissingScan.Seconds:0.00} s on a background thread, {found.Count} problem(s){(MissingScan.Failure != null ? "; " + MissingScan.Failure : "")}.");
             Errors.Reblame();
         }

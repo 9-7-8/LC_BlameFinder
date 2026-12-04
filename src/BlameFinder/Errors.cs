@@ -276,6 +276,7 @@ namespace BlameFinderMod
             if (patches == null) return;
             foreach (var p in patches)
             {
+                if (p.owner == Plugin.Guid) continue;   // our own read-only version check (GameVersion.cs)
                 ModId mod = null;
                 try { mod = ModIndex.ForAssembly(p.PatchMethod?.DeclaringType?.Assembly); } catch { }
                 into.Add((mod?.Short ?? "Harmony ID " + p.owner) + " (" + kind + ")");

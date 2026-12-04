@@ -55,7 +55,12 @@ namespace BlameFinderMod
             {
                 s.AppendLine($"  Checked {MissingScan.Files} DLLs in {MissingScan.Seconds:0.0} s{(MissingScan.Skipped > 0 ? $" ({MissingScan.Skipped} skipped: not .NET or unreadable)" : "")}{(MissingScan.Failure != null ? "; " + MissingScan.Failure : "")}.");
                 List<MissingRef> found;
-                lock (MissingScan.Found) found = MissingScan.Found.ToList();
+                lock (MissingScan.Found)
+                {
+                    found = MissingScan.Found.ToList();
+                    if (MissingScan.LoadedFromElsewhere.Count > 0) s.AppendLine("  Checked as loaded, not as on disk (a preloader loads another copy): " + string.Join(", ", MissingScan.LoadedFromElsewhere) + ".");
+                    if (MissingScan.LoadedFromMemory.Count > 0) s.AppendLine("  Not checked (loaded from memory as a different build than the file): " + string.Join(", ", MissingScan.LoadedFromMemory) + ".");
+                }
                 if (found.Count == 0) s.AppendLine("  Nothing missing: every installed mod only uses methods, fields and types this game and its installed mods have.");
                 foreach (var g in found.GroupBy(f => f.Mod?.ToString() ?? f.File))
                 {

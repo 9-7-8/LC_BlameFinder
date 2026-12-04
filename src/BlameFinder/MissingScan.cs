@@ -34,6 +34,9 @@ namespace BlameFinderMod
         internal static int Files, Skipped;
         internal static double Seconds;
         internal static string Failure;
+        /// <summary>DLLs whose loaded copy came from another file (scanned there instead), and ones loaded from memory
+        /// as a different build than the file (not scanned: what runs can't be read).</summary>
+        internal static readonly List<string> LoadedFromElsewhere = new List<string>(), LoadedFromMemory = new List<string>();
         static volatile bool cancel;
         static Thread thread;
 
@@ -120,9 +123,66 @@ namespace BlameFinderMod
             }
         }
 
+        static AssemblyDefinition Read(string file, IAssemblyResolver resolver) =>
+            AssemblyDefinition.ReadAssembly(file, new ReaderParameters { AssemblyResolver = resolver, ReadingMode = ReadingMode.Deferred, InMemory = true, ReadSymbols = false });
+
+        /// <summary>The file the game really loaded this assembly from, when that isn't the DLL under plugins/: a preloader
+        /// patcher may load a fixed copy from somewhere else (BepInEx/cache) in its place. Null when the loaded copy is this
+        /// file, or the assembly isn't loaded. Sets <paramref name="fromMemory"/> when it was loaded from bytes (no file)
+        /// and isn't the same build as the file, so the file on disk says nothing about what runs.</summary>
+        static string LoadedElsewhere(string file, AssemblyDefinition onDisk, Dictionary<string, Assembly> loaded, out bool fromMemory)
+        {
+            fromMemory = false;
+            if (!loaded.TryGetValue(onDisk.Name.Name, out var a)) return null;
+            string loc = null;
+            try { loc = a.Location; } catch { }
+            if (string.IsNullOrEmpty(loc))
+            {
+                try { fromMemory = a.ManifestModule.ModuleVersionId != onDisk.MainModule.Mvid; } catch { }
+                return null;
+            }
+            try
+            {
+                string full = Path.GetFullPath(loc);
+                if (string.Equals(full, Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase) || !File.Exists(full)) return null;
+                return full;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>A path inside BepInEx/ as "BepInEx/cache/...", so the report never shows the player's user folder.</summary>
+        static string Shown(string path)
+        {
+            try
+            {
+                string root = Path.GetFullPath(Paths.BepInExRootPath).TrimEnd('\\', '/');
+                if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return "BepInEx/" + path.Substring(root.Length + 1).Replace('\\', '/');
+            }
+            catch { }
+            return Path.GetFileName(path);
+        }
+
         static void ScanFile(string file, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded)
         {
-            using (var asm = AssemblyDefinition.ReadAssembly(file, new ReaderParameters { AssemblyResolver = resolver, ReadingMode = ReadingMode.Deferred, InMemory = true, ReadSymbols = false }))
+            var asm = Read(file, resolver);
+            try
+            {
+                // scan what actually runs: if the game loaded this assembly from another file (a preloader's fixed copy), read that
+                string other = LoadedElsewhere(file, asm, loaded, out bool fromMemory);
+                if (fromMemory) { lock (Found) LoadedFromMemory.Add(Path.GetFileName(file)); return; }
+                if (other != null)
+                {
+                    var copy = Read(other, resolver);
+                    asm.Dispose(); asm = copy;
+                    lock (Found) LoadedFromElsewhere.Add(Path.GetFileName(file) + " (loaded from " + Shown(other) + ")");
+                }
+                ScanAssembly(file, asm, resolver, targets, loaded);
+            }
+            finally { asm.Dispose(); }
+        }
+
+        static void ScanAssembly(string file, AssemblyDefinition asm, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded)
+        {
             {
                 var module = asm.MainModule;
                 var missing = new Dictionary<string, MissingRef>();

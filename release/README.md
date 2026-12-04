@@ -37,7 +37,16 @@ All on by default; change them in `BepInEx/config/nine78.errorfinder.cfg` or in-
 
 ## Testing
 
-Tested with automated runs of the game (one player, Lethal Company v81): a clean run with Error Finder alone (it added no errors), and a run with mods whose errors we already knew the cause of. It named the right mod in each case; details are on GitHub. **Not tested yet:** multiplayer, and play by hand.
+Tested with automated runs of the game (one player, Lethal Company v81) with mods whose errors we already knew the cause of. Error Finder named the right mod for every error that happened, and its startup scan found the two mods that call methods v81 removed (and nothing in the others). The full list is on GitHub. **Not tested yet:** multiplayer, and play by hand.
+
+<details>
+<summary>Every test run</summary>
+
+| Date | Run | Mods with it | Result |
+|---|---|---|---|
+| 2026-12-04 | Known errors 1 | MemeSoundboard, DawnLib, FasterItemDropship, VoodooEnemy, VileVendingMachine, ReservedItemSlotCore, ReservedFlashlightSlot | Right mod named for both errors that happened (DawnLib's terminal error, with a note pointing at MemeSoundboard's empty page; ReservedItemSlotCore's error when quitting). Scan: VoodooEnemy and VileVendingMachine flagged, 14 DLLs in 0.23 s. A false "bad data" report about one of the game's own items was fixed after this run. |
+
+</details>
 
 ## Source and licence
 

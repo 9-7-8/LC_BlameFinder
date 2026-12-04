@@ -1,5 +1,6 @@
 #!/bin/sh
-# Usage: sh tools/test-run.sh <run name> <mods list file> [noef]
+# Usage: sh tools/test-run.sh <run name> <mods list file> [noef|selftest]
+# selftest: the Debug build (with SelfTest.cs) in place of the release DLL, started with --error-finder-test.
 # One automated test run: builds the MB-ErrorFinder test profile from the list (latest versions from Thunderstore,
 # plus what they depend on), installs release/ErrorFinder-<version>.zip the way the mod manager does (unless "noef"),
 # runs the Modpack Builder smoke test (main menu, new save, land, die, ship leaves, quit), saves the log, the report
@@ -18,8 +19,14 @@ if [ "$MODE" != "noef" ]; then
 import sys; sys.path.insert(0,'.'); import lan
 lan.install_zip(sys.argv[1], sys.argv[2])" "$ROOT/$P" "$ZIP")
 fi
+EXTRA=""
+if [ "$MODE" = "selftest" ]; then
+  dotnet build -c Debug "$(cygpath -w "$REPO/src/ErrorFinder")" -v q -nologo >/dev/null || { echo "The Debug build failed."; exit 2; }
+  cp "$REPO/src/ErrorFinder/bin/Debug/netstandard2.1/ErrorFinder.dll" "$ROOT/$P/BepInEx/plugins/9_7_8-ErrorFinder/BepInEx/plugins/ErrorFinder/" 2>/dev/null     || cp "$REPO/src/ErrorFinder/bin/Debug/netstandard2.1/ErrorFinder.dll" "$(dirname "$(find "$ROOT/$P/BepInEx/plugins/9_7_8-ErrorFinder" -name ErrorFinder.dll | head -1)")/" || exit 2
+  EXTRA="--error-finder-test"
+fi
 python -I "$C/modpack-builder/tools/smoketest/swap-forks.py" "$P" >/dev/null
-MB_MIN_FREE="${MB_MIN_FREE:-4500}" sh "$C/modpack-builder/tools/smoketest/run.sh" "$P" | tail -1
+MB_MIN_FREE="${MB_MIN_FREE:-4500}" sh "$C/modpack-builder/tools/smoketest/run.sh" "$P" $EXTRA | tail -1
 OUT="$REPO/test-logs/$NAME"; mkdir -p "$OUT"
 B="$ROOT/$P/BepInEx"
 cp "$B/LogOutput.log" "$B/mb-smoke.txt" "$OUT/" 2>/dev/null

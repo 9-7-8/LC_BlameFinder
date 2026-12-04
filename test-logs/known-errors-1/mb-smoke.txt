@@ -1,0 +1,18 @@
+DONE
+1 exceptions, 0 errors
+
+   15.0 s  OK   reached the main menu
+   38.8 s  OK   new save, in the ship
+   81.9 s  OK   landed on 41 Experimentation (interior built: True)
+  104.9 s  OK   died
+  136.4 s  OK   ship took off, back in orbit
+  156.4 s  OK   alive again in orbit
+
+--- errors and exceptions ---
+[hosting] Exception: NullReferenceException: Object reference not set to an instance of an object
+    Dawn.TerminalCommandRegistration.AssignTerminalPriorites (On.Terminal+orig_Start orig, Terminal self) (at ./src/API/TerminalCommands/.TerminalCommandRegistration.cs:422)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?-355357732(Terminal)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?-460228732(Terminal)
+    LethalLib.Modules.Enemies.Terminal_Start (On.Terminal+orig_Start orig, Terminal self) (at ./Modules/Enemies.cs:141)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Hook<Terminal::Start>?-299901116(Terminal)
+    (wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition.Trampoline<Terminal::Start>?-266016708(Terminal)

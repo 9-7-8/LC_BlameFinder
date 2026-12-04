@@ -25,7 +25,12 @@ namespace ErrorFinderMod
             return false;
         }
 
-        internal string Line() => $"Bad data ({Area}): {Text}" + (Culprit != null ? $"; added by {Culprit}{(How != null ? " " + How : "")}" : "; Error Finder couldn't tell which mod added it");
+        internal string Line()
+        {
+            int bar = Text.IndexOf('|');
+            string what = bar >= 0 ? Text.Substring(0, bar) : Text, effect = bar >= 0 ? " " + Text.Substring(bar + 1) : "";
+            return $"Bad data ({Area}): {what}" + (Culprit != null ? $"; added by {Culprit}{(How != null ? " " + How : "")}." : "; Error Finder couldn't tell which mod added it.") + effect;
+        }
     }
 
     internal static class DataChecks
@@ -70,7 +75,7 @@ namespace ErrorFinderMod
             var t = UnityEngine.Object.FindObjectOfType<Terminal>();
             if (t == null || t.terminalNodes == null) return;
             var all = t.terminalNodes.allKeywords ?? new TerminalKeyword[0];
-            const string hint = ". Mods that read every terminal keyword can throw a NullReferenceException on it.";
+            const string hint = "|Mods that read every terminal keyword can throw a NullReferenceException on it.";
             for (int i = 0; i < all.Length; i++)
             {
                 var k = all[i];
@@ -84,7 +89,7 @@ namespace ErrorFinderMod
                     if (c.noun == null) { Report("terminal", TerminalTypes, $"'{k.word}' has a noun entry with no noun (result '{c.result?.name}')" + hint, Owner(c.result) ?? Owner(k), "(through LethalLib)"); continue; }
                     if (c.result == null) { Report("terminal", TerminalTypes, $"'{k.word} {c.noun.word}' has no result page" + hint, Owner(c.noun) ?? ByName(c.noun.word), "(through LethalLib)"); continue; }
                     if (c.result.displayText == null)
-                        Report("terminal", TerminalTypes, $"'{k.word} {c.noun.word}' leads to a page with no text (node '{c.result.name}', displayText is null)" + hint,
+                        Report("terminal", TerminalTypes, $"'{k.word} {c.noun.word}' leads to a page with no text ({(string.IsNullOrEmpty(c.result.name) ? "an unnamed node" : "node '" + c.result.name + "'")}, displayText is null)" + hint,
                             Owner(c.result) ?? Owner(c.noun) ?? ByName(c.noun.word), "(through LethalLib)");
                 }
             }
@@ -100,7 +105,7 @@ namespace ErrorFinderMod
                 {
                     var it = items[i];
                     if (it == null) Report("items", ItemTypes, $"the game's item list has an empty entry (allItemsList[{i}])", null, null);
-                    else if (it.spawnPrefab == null) Report("items", ItemTypes, $"item '{it.itemName}' has no prefab (spawnPrefab is null), so it can't be spawned or loaded from a save", Owner(it) ?? ByName(it.itemName), "(through LethalLib)");
+                    else if (it.spawnPrefab == null && (Owner(it) ?? ByName(it.itemName)) != null) Report("items", ItemTypes, $"item '{it.itemName}' has no prefab (spawnPrefab is null), so it can't be spawned or loaded from a save|Mods that spawn or list every item can throw on it.", Owner(it) ?? ByName(it.itemName), "(through LethalLib)");
                 }
             var levels = round.levels;
             if (levels == null) return;
@@ -124,7 +129,7 @@ namespace ErrorFinderMod
             foreach (var e in list)
             {
                 if (e == null || e.enemyType == null) Report("moons", LevelTypes, $"{l.PlanetName}'s {what} list has an entry with no enemy", null, null);
-                else if (e.enemyType.enemyPrefab == null) Report("moons", LevelTypes, $"enemy '{e.enemyType.enemyName}' on {l.PlanetName} ({what}) has no prefab (enemyPrefab is null)", Owner(e.enemyType) ?? ByName(e.enemyType.enemyName), "(through LethalLib)");
+                else if (e.enemyType.enemyPrefab == null && (Owner(e.enemyType) ?? ByName(e.enemyType.enemyName)) != null) Report("moons", LevelTypes, $"enemy '{e.enemyType.enemyName}' on {l.PlanetName} ({what}) has no prefab (enemyPrefab is null)", Owner(e.enemyType) ?? ByName(e.enemyType.enemyName), "(through LethalLib)");
             }
         }
 

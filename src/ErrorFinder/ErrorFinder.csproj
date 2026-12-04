@@ -28,5 +28,9 @@
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
+  <!-- the self test (SelfTest.cs, tools/test-run.sh selftest) is test code: only in Debug builds, never in a release -->
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="SelfTest.cs" />
+  </ItemGroup>
   <!-- this never copies itself into a profile (her rule: nothing goes into a profile while the game runs) -->
 </Project>

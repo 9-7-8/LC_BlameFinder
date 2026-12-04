@@ -33,7 +33,7 @@ namespace ErrorFinderMod
             var counts = records.ToDictionary(r => r, Errors.CountOf);
             s.AppendLine($"Error Finder {Plugin.Version} report");
             s.AppendLine($"Written {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {Ago(DateTime.Now - started)} after the game started. Now: {Plugin.Phase}.");
-            s.AppendLine($"Game version: {GameVersion()}. BepInEx plugins loaded: {ModIndex.PluginCount}.");
+            s.AppendLine($"Game version: {GameVersion ?? "not known yet"}. BepInEx plugins loaded: {ModIndex.PluginCount}.");
             s.AppendLine("Every distinct error since the game started, and the mod it most likely comes from. \"Most likely\" is a");
             s.AppendLine("best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.");
             s.AppendLine();
@@ -129,11 +129,8 @@ namespace ErrorFinderMod
             return head.Length > 400 ? head.Substring(0, 399) + "…" : head;
         }
 
-        static string GameVersion()
-        {
-            try { var g = GameNetworkManager.Instance; if (g != null) return "v" + g.gameVersionNum; } catch { }
-            return "not known yet";
-        }
+        /// <summary>Read in Update while the game runs (GameNetworkManager is gone by the time the game quits).</summary>
+        internal static string GameVersion;
 
         static string Plural(int n, string what) => n == 1 ? "1 " + what : $"{n:#,0} {what}s";
         static string Ago(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min {t.Seconds} s" : $"{(int)t.TotalSeconds} s";

@@ -86,8 +86,13 @@ namespace ErrorFinderMod
             try { ModIndex.Build(); } catch (Exception e) { Plugin.Internal("plugin list", e); }
             Plugin.Log.LogInfo($"Indexed {ModIndex.PluginCount} plugins in {sw.Elapsed.TotalMilliseconds:0} ms on the main thread.");
             if (Plugin.ScanOn) MissingScan.Start();
-            SceneManager.activeSceneChanged += (a, b) => scene = b.name ?? "";
+            SceneManager.activeSceneChanged += (a, b) => { scene = b.name ?? ""; lastState = -1; try { UpdatePhase(); } catch { } };
+            // the phase is set as soon as a scene has loaded, before its objects' Start (where many mods' errors happen)
+            SceneManager.sceneLoaded += (s, m) => { lastState = -1; try { UpdatePhase(); } catch { } };
             if (Plugin.DataOn) SceneManager.sceneLoaded += OnScene;
+#if DEBUG
+            if (Environment.GetCommandLineArgs().Contains("--error-finder-test")) StartCoroutine(SelfTest.Run());
+#endif
             Application.quitting += () => { quitting = true; Plugin.Phase = "quitting"; };
         }
 
@@ -109,6 +114,7 @@ namespace ErrorFinderMod
         void Update()
         {
             try { UpdatePhase(); } catch { }
+            if (Report.GameVersion == null) try { if (GameNetworkManager.Instance != null) Report.GameVersion = "v" + GameNetworkManager.Instance.gameVersionNum; } catch { }
             try { Errors.Process(50); } catch (Exception e) { Plugin.Internal("error handling", e); }
             if (Plugin.ScanOn && MissingScan.Done && !scanLogged) { scanLogged = true; LogScan(); }
             if (Errors.Dirty && Time.realtimeSinceStartup - lastWrite > 5f)

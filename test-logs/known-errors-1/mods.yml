@@ -1,0 +1,365 @@
+- manifestVersion: 1
+  name: "BepInEx-BepInExPack"
+  authorName: "BepInEx"
+  websiteUrl: "https://github.com/BepInEx/BepInEx"
+  displayName: "BepInExPack"
+  description: "BepInEx pack for Mono Unity games. Preconfigured and ready to use."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1795804014609
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 5
+    minor: 4
+    patch: 2305
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-HookGenPatcher"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/harbingerofme/Bepinex.Monomod.HookGenPatcher"
+  displayName: "HookGenPatcher"
+  description: "Generates MonoMod.RuntimeDetour.HookGen's MMHOOK file during the BepInEx preloader phase."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411595719
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 0
+    patch: 5
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour"
+  description: "Easy and convenient .NET detouring library, powered by MonoMod.RuntimeDetour."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411596470
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour_BepInEx_5"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour_BepInEx_5"
+  description: "HarmonyX interop & BepInEx 5 logger integration for MonoDetour. Initializes MonoDetour early as a side effect."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411597121
+  loaders: []
+  dependencies:
+    - "MonoDetour-MonoDetour-0.7.1900"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-LethalLib"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/EvaisaDev/LethalLib"
+  displayName: "LethalLib"
+  description: "Personal modding tools for Lethal Company"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411597846
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-HookGenPatcher-0.0.5"
+    - "MonoDetour-MonoDetour_BepInEx_5-0.6.3"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 2
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "Flof-MemeSoundboard"
+  authorName: "Flof"
+  websiteUrl: "https://github.com/FlorianButz"
+  displayName: "MemeSoundboard"
+  description: "A simple mod that adds a soundboard item"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411598551
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-LethalLib-0.6.0"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 2
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-FixPluginTypesSerialization"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/xiaoxiao921/FixPluginTypesSerialization"
+  displayName: "FixPluginTypesSerialization"
+  description: "Fix custom Serializable structs and such not properly getting deserialized by Unity."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411599216
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 4
+  enabled: true
+- manifestVersion: 1
+  name: "Zaggy1024-PathfindingLib"
+  authorName: "Zaggy1024"
+  websiteUrl: "https://github.com/Zaggy1024/LC_PathfindingLib/"
+  displayName: "PathfindingLib"
+  description: "Provides functionality for mod authors to run pathfinding off of the main thread."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411599912
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 4
+    patch: 2
+  enabled: true
+- manifestVersion: 1
+  name: "Hamunii-DetourContext_Dispose_Fix"
+  authorName: "Hamunii"
+  websiteUrl: "https://github.com/Hamunii/DetourContext.Dispose_Fix"
+  displayName: "DetourContext_Dispose_Fix"
+  description: "A BepInEx patcher to fix MonoMod.RuntimeDetour's DetourContext.Dispose not working."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411600619
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 0
+    patch: 9
+  enabled: true
+- manifestVersion: 1
+  name: "Hamunii-AutoHookGenPatcher"
+  authorName: "Hamunii"
+  websiteUrl: "https://github.com/Hamunii/BepInEx.MonoMod.AutoHookGenPatcher"
+  displayName: "AutoHookGenPatcher"
+  description: "Automatically generates MonoMod.RuntimeDetour.HookGen's MMHOOK files during the BepInEx preloader phase."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411601386
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Hamunii-DetourContext_Dispose_Fix-1.0.5"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 1
+  enabled: true
+- manifestVersion: 1
+  name: "mattymatty-MonkeyInjectionLibrary"
+  authorName: "mattymatty"
+  websiteUrl: "https://github.com/mattymatty97/LTC_MonkeyInjectionLibrary"
+  displayName: "MonkeyInjectionLibrary"
+  description: "A library mod that lets other mods add properties and methods to existing base-game classes at runtime, without modifying game files."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411623100
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2304"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 0
+    patch: 3
+  enabled: true
+- manifestVersion: 1
+  name: "TeamXiaolan-DawnLib"
+  authorName: "TeamXiaolan"
+  websiteUrl: "https://github.com/TeamXiaolan/DawnLib"
+  displayName: "DawnLib"
+  description: "A modern API for Lethal Company content and all sizes of mods [V81]"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411624097
+  loaders: []
+  dependencies:
+    - "Evaisa-FixPluginTypesSerialization-1.1.4"
+    - "Zaggy1024-PathfindingLib-2.4.1"
+    - "Hamunii-AutoHookGenPatcher-1.0.9"
+    - "mattymatty-MonkeyInjectionLibrary-1.0.2"
+    - "BepInEx-BepInExPack-5.4.2305"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 9
+    patch: 27
+  enabled: true
+- manifestVersion: 1
+  name: "FlipMods-FasterItemDropship"
+  authorName: "FlipMods"
+  websiteUrl: ""
+  displayName: "FasterItemDropship"
+  description: "V62 Compatible! Makes the Item Dropship arrive and leave faster. Any items bought while delivering but before fully landed will be added to the dropship. All settings are now configurable."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411624774
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 3
+    patch: 1
+  enabled: true
+- manifestVersion: 1
+  name: "Cantan-VoodooEnemy"
+  authorName: "Cantan"
+  websiteUrl: ""
+  displayName: "VoodooEnemy"
+  description: "Adds VOODOO to the game as an enemy. Find, scan and read its entry in the bestiary for more information."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411625573
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-HookGenPatcher-0.0.5"
+    - "Evaisa-LethalLib-0.14.2"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 1
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "MeatBallDemon-VileVendingMachine"
+  authorName: "MeatBallDemon"
+  websiteUrl: "https://github.com/LouisSilva/LethalCompanyVileVendingMachine"
+  displayName: "VileVendingMachine"
+  description: "Adds a new Entity The Vile Vending Machine and new Scrap The Company Cola."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411626440
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-LethalLib-0.16.1"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 2
+  enabled: true
+- manifestVersion: 1
+  name: "FlipMods-ReservedItemSlotCore"
+  authorName: "FlipMods"
+  websiteUrl: "https://github.com/cmooref17/ReservedItemSlotMods"
+  displayName: "ReservedItemSlotCore"
+  description: "The core mod for all ReservedItemSlot mods. Adds functionality for all ReservedItemSlot mods and adds API functions! LCVR Compatible"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411627105
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 55
+  enabled: true
+- manifestVersion: 1
+  name: "FlipMods-ReservedFlashlightSlot"
+  authorName: "FlipMods"
+  websiteUrl: "https://github.com/cmooref17/ReservedItemSlotMods"
+  displayName: "ReservedFlashlightSlot"
+  description: "Gives a dedicated Flashlight slot on the right side of your screen that can optionally be purchased! Can be toggled with [F] to activate the Flashlight at anytime."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796411627804
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "FlipMods-ReservedItemSlotCore-2.0.41"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 10
+  enabled: true

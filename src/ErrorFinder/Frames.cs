@@ -22,7 +22,21 @@ namespace ErrorFinderMod
         internal string HookOf;
 
         internal string Target => TargetType == null ? null : Short(TargetType) + "." + TargetMethod;
-        internal string Where => Short(TypeName) + "." + MethodName;
+        internal string Where => Pretty(Short(TypeName), MethodName);
+
+        static readonly Regex Coroutine = new Regex(@"^(.+)\+<([^>]+)>d__\d+$");
+        static readonly Regex Lambda = new Regex(@"^<([^>]+)>b__");
+
+        /// <summary>"IngamePlayerSettings+&lt;waitToLoadSettings&gt;d__21.MoveNext" reads as
+        /// "IngamePlayerSettings.waitToLoadSettings (coroutine)"; lambdas say which method they're in.</summary>
+        static string Pretty(string type, string method)
+        {
+            var c = Coroutine.Match(type);
+            if (c.Success) return c.Groups[1].Value + "." + c.Groups[2].Value + " (coroutine)";
+            var l = Lambda.Match(method ?? "");
+            if (l.Success) return type.Replace("+<>c", "") + "." + l.Groups[1].Value + " (lambda)";
+            return type + "." + method;
+        }
 
         internal static string Short(string typeName)
         {

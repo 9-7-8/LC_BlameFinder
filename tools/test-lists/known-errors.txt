@@ -1,0 +1,8 @@
+# mods with errors we already know the cause of
+Flof-MemeSoundboard
+TeamXiaolan-DawnLib
+FlipMods-FasterItemDropship
+Cantan-VoodooEnemy
+MeatBallDemon-VileVendingMachine
+FlipMods-ReservedItemSlotCore
+FlipMods-ReservedFlashlightSlot

@@ -1,0 +1,139 @@
+# Error Finder
+
+A BepInEx plugin for Lethal Company v81 that names the mod most likely behind each error in the log. It adds one
+Warning line per distinct error and writes `BepInEx/ErrorFinder-report.txt`. **It never hides, filters or changes
+another line of the log, and it patches no game method.** This page is for developers and modders; players want the
+store page.
+
+- **Store page (player-facing):** [release/README.md](release/README.md).
+- **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
+- Plugin GUID `nine78.errorfinder`, version 0.1.0. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+
+## What it does
+
+### 1. Blame each error (`Errors.cs`, `Frames.cs`, `ModIndex.cs`)
+**Listening.** Two sources, so nothing is missed and nothing is counted twice:
+- Unity's `Application.logMessageReceivedThreaded`: every `Error`, `Exception` and `Assert`, with Unity's stack trace.
+- A BepInEx `ILogListener`: every `Error` and `Fatal` a plugin logs through a `ManualLogSource`. BepInEx's own copy of
+  Unity's log (source "Unity Log") and Error Finder's own source are skipped.
+
+**Cheap handlers.** The handler only builds a key (level, source, first message line with digits replaced, the first
+400 characters of the stack and of any "at ..." lines in the message), counts repeats under a lock, and queues new
+ones. Repeats are never logged again: a mod that throws every frame costs one dictionary lookup per throw. A
+`[ThreadStatic]` guard stops re-entry; everything is in try/catch, so the handler can't throw. At most 2,000 distinct
+errors are kept; after that they're only counted.
+
+**A stack where there is none.** When an error arrives with no stack trace at all (common for `Debug.LogError` and
+`ManualLogSource.LogError` calls), the handler, which is still running inside the call that logged it, takes a
+`System.Diagnostics.StackTrace` for the first error of each kind, then drops the logging frames on top
+(`UnityEngine.Debug`, `Logger`, `DebugLogHandler`, `Application`, `BepInEx.Logging.*`, itself). What's left starts
+at the code that logged the error. The report says when a stack was taken this way.
+
+**Reading the stack (main thread, in `Update`).** Both formats a Lethal Company log has are parsed: Unity's
+(`Ns.Type.Method (Args) (at file:line)`, and `Type:Method (args)` for `Debug.LogError`) and Mono's exception text
+inside messages (`at Ns.Type.Method () [0x00006] in <mvid>:IL_0006`). For each frame:
+- the type is looked up in the loaded assemblies (`Assembly.GetType(name)`, cached; method names with dots, such as
+  explicit interface methods, are handled by trying each split);
+- the assembly is classed as game (`Assembly-CSharp` and the game's other Managed DLLs), infrastructure (Unity,
+  .NET, BepInEx, HarmonyX, MonoMod, HookGen's `MMHOOK_*`) or mod (anything under `BepInEx/plugins`, or loaded from
+  memory under another name);
+- a mod assembly maps to its BepInEx plugin (`Chainloader.PluginInfos`: name, GUID, version) and to its Thunderstore
+  package (the `BepInEx/plugins/<Author-Mod>/` folder and that folder's `manifest.json` version). DLLs that aren't
+  plugins (libraries a package ships) still get their package.
+- `(wrapper dynamic-method) Type.DMD<Type::Method>` is Harmony's patched copy of `Type.Method`;
+  `DynamicMethodDefinition.Hook<Type::Method>` / `Trampoline<...>` is a MonoMod detour; a frame whose first parameter
+  is `On.Type+orig_Method` is a HookGen hook on that method.
+
+**Verdict,** in this order:
+1. `MissingMethodException`, `MissingFieldException` or `TypeLoadException`: the mods the startup scan (part 3) found
+   calling that member. The stack is no help for these: Mono throws while compiling the *calling* method, so the stack
+   is usually empty or shows whoever called it. If the scan hasn't finished yet, the error waits for it.
+2. Otherwise the first mod frame from the top of the stack ("first mod code in the stack"); the other mod frames are
+   listed as "also in the stack".
+3. Otherwise, for a BepInEx log event, the plugin whose log source logged it.
+4. Otherwise no mod: "no mod code in the stack (only the game, Unity or BepInEx)", or "no stack trace".
+
+Always added: for every Harmony copy in the stack, every mod patching that method, from `Harmony.GetPatchInfo`
+(prefix, postfix, transpiler, finalizer, IL manipulator; patch method's assembly mapped to a plugin, Harmony ID as a
+fallback). This matters when no mod frame is in the stack: a transpiler's code runs inside the game method's own frame.
+For HookGen hooks, which mods hook that method in this stack. And a note when a data check (part 4) found bad data
+from another mod in a type the stack touches (Terminal, StartOfRound, GrabbableObject, RoundManager).
+
+**Game phase** for each first occurrence: starting up, in the main menu, in orbit, landing on X, on the moon (X),
+while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShipPhase`, `shipHasLanded`,
+`shipIsLeaving`, `currentLevel`) each frame; no patches.
+
+**Log line** (Warning, never Error, so it never adds to a pack's error count), one per distinct error:
+```
+[Warning:Error Finder] NullReferenceException in Terminal.Start (first seen in orbit): most likely DawnLib (TeamXiaolan-DawnLib 0.9.27), first mod code in the stack; hooking Terminal.Start in this stack: DawnLib; ... Full list: BepInEx/ErrorFinder-report.txt
+```
+
+### 2. Report file (`Report.cs`)
+`BepInEx/ErrorFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
+(`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). Sections: header (game
+version from `GameNetworkManager.gameVersionNum`, plugin count, phase now), summary per mod sorted by count, missing
+methods, bad data, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
+stack lines), and the plugin list with packages.
+
+### 3. Missing method scan (`MissingScan.cs`)
+Started in the first frame (after every plugin has loaded) on a background thread at below-normal priority, so it
+adds nothing to the loading time on the main thread; cancelled if the game quits first. For every DLL under
+`BepInEx/plugins` (not `MMHOOK_*`, which HookGen generates for this game version), Mono.Cecil reads the metadata in
+deferred mode and walks `GetTypeReferences()` and `GetMemberReferences()`, the tables of everything the DLL uses from
+other assemblies. A reference is checked when it points into the game's own assemblies (the Managed folder, without
+.NET's) or into another installed mod (MMHOOK included, so a hook on a method that's gone is caught). It's reported
+only if:
+- Cecil can't resolve it against the files on disk, **and**
+- the loaded assembly in memory hasn't got it either (same name; for methods, same parameter count and parameter type
+  names, searching base types). Preloader patchers can add members in memory that the file on disk lacks.
+
+References into assemblies that aren't installed are skipped: mods reference optional mods all the time. For the few
+DLLs with problems, the method bodies are read to say where each one is used. Results go to the log (Warning) and the
+report, and the time taken and the number of DLLs are logged.
+
+This is the same check as the `ilpatch check` command we used for the Diversity fork, made to run inside the game.
+
+### 4. Bad data checks (`DataChecks.cs`)
+On every scene load (before other objects' `Start`, so before mods' `Terminal.Start` hooks run), two frames later and
+three seconds later:
+- **Terminal:** `Terminal.terminalNodes.allKeywords`: empty entries, keywords with no word, `compatibleNouns` entries
+  that are empty or have no noun or no result, and results whose `displayText` is null.
+- **Items:** `StartOfRound.allItemsList.itemsList`: empty entries and items with no `spawnPrefab`.
+- **Moons:** `StartOfRound.levels`: empty entries, enemy entries (inside, outside, daytime) with no `enemyType` or
+  no `enemyPrefab`, scrap entries with no item.
+
+Who added it: LethalLib's public registration lists (`Items`, `Unlockables`, `Enemies` in `LethalLib.Modules`), read
+by reflection so there's no dependency. Each entry has a `modName` (the assembly that called LethalLib); every
+`UnityEngine.Object` in an entry (item, terminal nodes, enemy type) and every item, enemy and unlockable name maps
+back to it. Each problem is logged once (Warning) and listed in the report.
+
+### 5. Settings
+BepInEx config `BepInEx/config/nine78.errorfinder.cfg`, also shown in LethalConfig when it's installed (soft
+dependency, `LethalConfigSupport.cs`, every setting with its description). All on by default.
+
+| Section | Setting | Default | Live? |
+|---|---|---|---|
+| Parts | Blame errors | true | restart |
+| Parts | Missing method scan | true | restart |
+| Parts | Bad data checks | true | restart |
+| Report | Log lines | true | live |
+| Report | Report file | true | live |
+| Report | Stack lines | 8 (1 to 40) | live |
+
+No on-screen UI in this version.
+
+## Game methods it patches
+None. It reads `StartOfRound`, `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
+Unity's log callback, `SceneManager.sceneLoaded`/`activeSceneChanged` and `Application.quitting`.
+
+## Building
+`python -I tools/package_release.py` builds Release, checks the DLL has no test code (ilspycmd) and every on/off
+setting defaults to on, and makes `release/ErrorFinder-<version>.zip` (manifest, icon, store README, changelog,
+licence, DLL; it checks the zip holds nothing else and no private names or paths). The icon is drawn by
+`tools/make_icon.py`. References: the game's Managed folder (Assembly-CSharp publicized), BepInEx core
+(BepInEx, 0Harmony, Mono.Cecil), LethalConfig.
+
+## Testing
+`tools/test-run.sh <name> <list>` builds a throwaway `MB-ErrorFinder` profile from a mod list, installs the release
+zip, runs the Modpack Builder smoke test (main menu, new save, land, die, ship leaves, quit, one player), and saves
+the log, the report and the smoke test's result to `test-logs/<name>/`. Every run is in [TESTING.md](TESTING.md).

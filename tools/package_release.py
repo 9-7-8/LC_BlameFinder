@@ -59,6 +59,6 @@ with zipfile.ZipFile(out) as z:
     for i in z.infolist():
         print("  ", i.filename, i.file_size)
         data = z.read(i).lower()
-        for word in (b"is" + b"abe", b"ix" + b"ora", b"herr" + b"ick", b"c:\\users", b"c:/users"):
+        for word in (b"is" + b"abe", b"ix" + b"ora", b"herr" + b"ick", b"c:" + b"\\users", b"c:" + b"/users"):
             assert word not in data and word.decode().encode("utf-16-le") not in data, (i.filename, "contains a private name or path")
 print("no private names or paths in the package")

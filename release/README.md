@@ -1,1 +1,44 @@
-# Error Finder (draft)
+# Error Finder
+
+**Which mod is causing the errors?** Your modpack is throwing red errors in the console, something's broken, and the log is a wall of stack traces. Error Finder reads every error as it happens and tells you, in plain words, **which mod most likely caused it** and why.
+
+Install it, play, and open `BepInEx/ErrorFinder-report.txt`. It works on its own: nothing to set up.
+
+## What you get
+
+- **A culprit for every error.** One extra line in the log for each *different* error, e.g.
+  `NullReferenceException in GameNetworkManager.SaveGameValues (first seen quitting): most likely ReservedItemSlotCore (FlipMods-ReservedItemSlotCore 2.0.x), first mod code in the stack; mods patching GameNetworkManager.SaveGameValues: ReservedItemSlotCore (postfix)`
+- **No spam.** An error that happens 3,000 times is counted, not repeated. Error Finder's own lines are warnings, so it never adds to your error count.
+- **Broken mods found before they crash.** At startup, on a background thread, it checks every mod for methods this game version doesn't have any more. That's the cause of most *"MissingMethodException: Method not found"* errors after a game update, which usually come with **no stack trace at all**, so nothing else can tell you which mod it was. Error Finder names it, and the method.
+- **The mod that left the mess, not just the one that tripped over it.** Sometimes mod A registers something broken (say, a terminal page with no text) and mod B crashes on it later. The error only names B. Error Finder checks the terminal, the item list and the moons' enemy and scrap lists for that kind of bad data and names A where it can.
+- **Every mod patching the method that failed.** When the error is inside game code that other mods have patched, it lists them (prefix, postfix, transpiler).
+- **A report you can paste into a bug report.** `BepInEx/ErrorFinder-report.txt`: every distinct error with how often it happened, when (main menu, in orbit, landing, on the moon, ship leaving, quitting), the likely mod and the reason, the first lines of its stack, the missing methods, the bad data and your plugin list. Give it to the mod's author, or to whoever helps you fix your modpack.
+
+## What it doesn't do
+
+- **It doesn't hide or remove anything.** Every error stays in the log exactly as it was. Error Finder only adds lines.
+- **It doesn't fix errors.** It tells you where to look.
+- **"Most likely" is a best guess.** It's the first mod code in the stack trace, and the report always says why it picked that mod. A library (LethalLib, DawnLib...) is sometimes named when the real mistake is in the mod that called it: read the "also in the stack" and "note" lines.
+- No on-screen window yet: it's the log and the report file.
+- It changes nothing in the game and patches no game code.
+
+## Settings
+
+All on by default; change them in `BepInEx/config/nine78.errorfinder.cfg` or in-game with [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) (optional).
+
+| Setting | Default | What it does |
+|---|---|---|
+| Blame errors | on | Name the likely mod for each error |
+| Missing method scan | on | The startup check for methods this game version doesn't have |
+| Bad data checks | on | The terminal, item and moon checks |
+| Log lines | on | One warning line per distinct error |
+| Report file | on | Write `BepInEx/ErrorFinder-report.txt` |
+| Stack lines | 8 | Stack trace lines per error in the report |
+
+## Testing
+
+Tested with automated runs of the game (one player, Lethal Company v81): a clean run with Error Finder alone (it added no errors), and a run with mods whose errors we already knew the cause of. It named the right mod in each case; details are on GitHub. **Not tested yet:** multiplayer, and play by hand.
+
+## Source and licence
+
+[github.com/9-7-8/LC_ErrorFinder](https://github.com/9-7-8/LC_ErrorFinder) (GPL-3.0).

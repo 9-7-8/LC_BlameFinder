@@ -35,6 +35,24 @@ namespace BlameFinderMod
             try { return Text(); } catch (Exception e) { Plugin.Internal("launch report", e); return "  Couldn't be written: " + e.GetType().Name + "\n"; }
         }
 
+        /// <summary>Hands the errors the preloader kept from before our Awake to Errors (they'd be missed otherwise:
+        /// BepInEx loads plugins in GUID order, and most mods' GUIDs come before ours).</summary>
+        internal static void TakeEarly()
+        {
+            if (!Present) { Plugin.Log.LogInfo("BlameFinder.Preloader.dll isn't in BepInEx/patchers: errors logged before Blame Finder loaded aren't counted."); return; }
+            try { Early(); }
+            catch (Exception e) { Plugin.Internal("early error hand-over", e); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Early()
+        {
+            var list = BlameFinderLaunch.EarlyErrors.TakeOver(out int lost);
+            foreach (var e in list) Errors.AddEarly(e.Level, e.Source, e.Message, e.Stack, e.Time);
+            if (list.Count > 0 || lost > 0)
+                Plugin.Log.LogInfo($"{list.Count} error(s) were logged before Blame Finder loaded{(lost > 0 ? $" ({lost} more not kept)" : "")}; they are in the report.");
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)] static void Mark(string what) => BlameFinderLaunch.Launch.Mark(what);
         [MethodImpl(MethodImplOptions.NoInlining)] static string Summary() => BlameFinderLaunch.Launch.Summary();
         [MethodImpl(MethodImplOptions.NoInlining)] static string Text() => BlameFinderLaunch.Launch.Section();

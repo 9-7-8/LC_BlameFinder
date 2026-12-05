@@ -150,7 +150,7 @@ namespace BlameFinderMod
                 if (!started)
                 {
                     if (dt == null) { if (!m.Name.StartsWith("DMD<", StringComparison.Ordinal)) continue; }
-                    else if (dt == typeof(Errors) || dt == typeof(Errors.Listener) || dt == typeof(Frames) || IsLogging(typeName)) continue;
+                    else if (dt == typeof(Errors) || dt == typeof(Errors.Listener) || dt == typeof(Frames) || typeName.StartsWith("BlameFinderLaunch.", StringComparison.Ordinal) || IsLogging(typeName)) continue;
                     started = true;
                 }
                 if (dt == null)

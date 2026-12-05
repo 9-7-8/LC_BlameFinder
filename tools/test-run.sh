@@ -26,6 +26,8 @@ if [ "$MODE" = "selftest" ]; then
   EXTRA="--blame-finder-test"
 fi
 python -I "$C/modpack-builder/tools/smoketest/swap-forks.py" "$P" >/dev/null
+# BF_PREP: a command run with the profile folder as $1 before the game starts (e.g. early-errors-prep.py)
+[ -n "$BF_PREP" ] && { sh -c "$BF_PREP" sh "$ROOT/$P" || exit 2; }
 MB_MIN_FREE="${MB_MIN_FREE:-4500}" sh "$C/modpack-builder/tools/smoketest/run.sh" "$P" $EXTRA | tail -1
 OUT="$REPO/test-logs/$NAME"; mkdir -p "$OUT"
 B="$ROOT/$P/BepInEx"

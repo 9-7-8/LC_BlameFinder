@@ -1,0 +1,6 @@
+# QUEUE 5j: errors logged before Blame Finder loads. The Sell Bodies v81 fork is added by early-errors-prep.py with its
+# asset bundle damaged, so Unity refuses it and Sell Bodies logs an error, both in its Awake (GUID Entity378... loads first)
+Evaisa-LethalLib
+Evaisa-HookGenPatcher
+Rune580-LethalCompany_InputUtils
+AinaVT-LethalConfig

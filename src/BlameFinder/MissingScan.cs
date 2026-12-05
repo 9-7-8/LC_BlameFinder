@@ -37,6 +37,10 @@ namespace BlameFinderMod
         /// <summary>DLLs whose loaded copy came from another file (scanned there instead), and ones loaded from memory
         /// as a different build than the file (not scanned: what runs can't be read).</summary>
         internal static readonly List<string> LoadedFromElsewhere = new List<string>(), LoadedFromMemory = new List<string>();
+        /// <summary>Missing types that only sit in a DLL's reference table: no code, signature, field or attribute uses
+        /// them, so the game never looks them up (F# lists every auto-opened module it saw, e.g. Mirage's FSharp.Core
+        /// TaskBuilderExtensions.LowPlusPriority). Not problems; listed in the log so nothing is hidden.</summary>
+        internal static readonly List<string> UnusedTypes = new List<string>();
         static volatile bool cancel;
         static Thread thread;
 
@@ -216,6 +220,18 @@ namespace BlameFinderMod
                     if (!missing.ContainsKey(mr.FullName))
                         missing[mr.FullName] = new MissingRef { Member = MemberDisplay(mr), Key = key, Target = scope, Kind = mr is MethodReference ? "method" : "field" };
                 }
+                // a missing type nothing in the DLL uses is never loaded, so it can't fail (QUEUE 5ak, Mirage)
+                var typeKeys = missing.Where(kv => kv.Value.Kind == "type").Select(kv => kv.Key).ToList();
+                if (typeKeys.Count > 0)
+                {
+                    var used = UsedTypes(module);
+                    foreach (var k in typeKeys)
+                        if (!used.Contains(k))
+                        {
+                            lock (Found) UnusedTypes.Add($"{missing[k].Member} in {Path.GetFileName(file)}");
+                            missing.Remove(k);
+                        }
+                }
                 if (missing.Count == 0) return;
 
                 // where each one is used (only for the few DLLs that have any)
@@ -241,6 +257,85 @@ namespace BlameFinderMod
                 lock (Found)
                     foreach (var x in missing.Values) { x.Mod = mod; x.File = Path.GetFileName(file); Found.Add(x); }
             }
+        }
+
+        /// <summary>Full names of every type the module's code really uses: base types, interfaces, fields, properties,
+        /// events, method signatures, generic constraints, locals, exception handlers, instruction operands, attributes
+        /// and the declaring types and signatures of member references. Each type's parts (generic arguments, array
+        /// and by-ref element types, declaring types) count as used too.</summary>
+        static HashSet<string> UsedTypes(ModuleDefinition module)
+        {
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            void T(TypeReference t, int depth = 0)
+            {
+                if (t == null || depth > 20) return;
+                if (t is TypeSpecification spec)
+                {
+                    if (t is GenericInstanceType git) foreach (var a in git.GenericArguments) T(a, depth + 1);
+                    if (t is IModifierType mt) T(mt.ModifierType, depth + 1);
+                    T(spec.ElementType, depth + 1);
+                    return;
+                }
+                if (t is GenericParameter) return;
+                if (!used.Add(t.FullName)) return;
+                T(t.DeclaringType, depth + 1);
+            }
+            void Attrs(Mono.Cecil.ICustomAttributeProvider p)
+            {
+                if (p == null || !p.HasCustomAttributes) return;
+                foreach (var a in p.CustomAttributes)
+                {
+                    T(a.AttributeType);
+                    try { foreach (var arg in a.ConstructorArguments) { T(arg.Type); if (arg.Value is TypeReference tv) T(tv); } } catch { }
+                }
+            }
+            void Sig(IMethodSignature m)
+            {
+                T(m.ReturnType);
+                if (m.HasParameters) foreach (var p in m.Parameters) T(p.ParameterType);
+            }
+            void Generic(IGenericParameterProvider g)
+            {
+                if (!g.HasGenericParameters) return;
+                foreach (var gp in g.GenericParameters) foreach (var c in gp.Constraints) T(c);
+            }
+            void Member(MemberReference mr)
+            {
+                if (mr == null) return;
+                T(mr.DeclaringType);
+                if (mr is GenericInstanceMethod gim) { foreach (var a in gim.GenericArguments) T(a); Member(gim.ElementMethod); return; }
+                if (mr is MethodReference m) Sig(m);
+                else if (mr is FieldReference f) T(f.FieldType);
+            }
+            Attrs(module); Attrs(module.Assembly);
+            foreach (var t in module.GetTypes())
+            {
+                T(t.BaseType); Attrs(t); Generic(t);
+                foreach (var i in t.Interfaces) T(i.InterfaceType);
+                foreach (var f in t.Fields) { T(f.FieldType); Attrs(f); }
+                foreach (var pr in t.Properties) { T(pr.PropertyType); Attrs(pr); }
+                foreach (var e in t.Events) { T(e.EventType); Attrs(e); }
+                foreach (var m in t.Methods)
+                {
+                    Sig(m); Attrs(m); Generic(m);
+                    foreach (var o in m.Overrides) Member(o);
+                    if (m.HasParameters) foreach (var p in m.Parameters) Attrs(p);
+                    if (!m.HasBody) continue;
+                    Mono.Cecil.Cil.MethodBody body;
+                    try { body = m.Body; } catch { continue; }
+                    foreach (var v in body.Variables) T(v.VariableType);
+                    foreach (var h in body.ExceptionHandlers) T(h.CatchType);
+                    foreach (var ins in body.Instructions)
+                    {
+                        if (ins.Operand is TypeReference tr) T(tr);
+                        else if (ins.Operand is MemberReference mr) Member(mr);
+                        else if (ins.Operand is CallSite cs) Sig(cs);
+                    }
+                }
+            }
+            // member references can also hang off attributes and signatures we didn't reach above
+            foreach (var mr in module.GetMemberReferences()) Member(mr);
+            return used;
         }
 
         static string ScopeOf(TypeReference t)

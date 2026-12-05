@@ -60,6 +60,17 @@ fallback). This matters when no mod frame is in the stack: a transpiler's code r
 For HookGen hooks, which mods hook that method in this stack. And a note when a data check (part 4) found bad data
 from another mod in a type the stack touches (Terminal, StartOfRound, GrabbableObject, RoundManager).
 
+**Errors logged before Blame Finder loads.** BepInEx starts plugins in GUID order (sorted, then dependencies first),
+so most mods' `Awake` runs before `nine78.blamefinder`'s, and an error there (a bundle Unity can't load, a
+`Logger.LogError`) would never reach the plugin's listeners. The preloader (`BlameFinder.Preloader`, `Early.cs`) adds a
+BepInEx `ILogListener` before any plugin loads; it keeps every Error/Fatal event (any source, including BepInEx's
+"Unity Log" copy of Unity's own errors) with a `System.Diagnostics.StackTrace` taken on the spot, so the code that
+logged it is in the stack. The plugin's `Awake` adds its own listeners, then takes the kept events over
+(`EarlyErrors.TakeOver`) and the early listener is removed. Their phase reads "starting up, before Blame Finder
+loaded". BepInEx's copy of Unity's log has no log type: one with "Stack trace:" appended is an exception, the rest
+errors. Without the preloader DLL these errors aren't seen, and the log says so. (0.2.0; found when a Sell Bodies
+build whose bundle Unity refused was reported as "0 errors".)
+
 **Game phase** for each first occurrence: starting up, in the main menu, in orbit, landing on X, on the moon (X),
 while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShipPhase`, `shipHasLanded`,
 `shipIsLeaving`, `currentLevel`) each frame; no patches.
@@ -88,7 +99,13 @@ only if:
 - the loaded assembly in memory hasn't got it either (same name; for methods, same parameter count and parameter type
   names, searching base types). Preloader patchers can add members in memory that the file on disk lacks.
 
-References into assemblies that aren't installed are skipped: mods reference optional mods all the time. For the few
+References into assemblies that aren't installed are skipped: mods reference optional mods all the time. A missing
+*type* is only reported if the DLL really uses it: in code (instruction operands, locals, catch types), a signature,
+a field, property or event type, a base type or interface, a generic constraint, an attribute, or a member reference.
+A type that only sits in the reference table is never looked up by the runtime, so it can't fail; F# compilers list
+every auto-opened module there (Mirage 1.29.1 was built against FSharp.Core 10 and lists
+`TaskBuilderExtensions.LowPlusPriority`, which the FSharp.Core 9 in MirageCore 1.0.4 lacks, but no code uses it).
+Those are listed in one Info line instead (0.2.0). For the few
 DLLs with problems, the method bodies are read to say where each one is used. Results go to the log (Warning) and the
 report, and the time taken and the number of DLLs are logged.
 

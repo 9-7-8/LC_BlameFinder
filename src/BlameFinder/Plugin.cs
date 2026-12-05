@@ -45,6 +45,7 @@ namespace BlameFinderMod
             {
                 Application.logMessageReceivedThreaded += Errors.OnUnityLog;
                 BepInEx.Logging.Logger.Listeners.Add(new Errors.Listener());
+                LaunchLink.TakeEarly();
             }
             GameVersion.Watch(new HarmonyLib.Harmony(Guid));
             var go = new GameObject("BlameFinder");
@@ -159,6 +160,7 @@ namespace BlameFinderMod
             lock (MissingScan.Found)
             {
                 if (MissingScan.LoadedFromElsewhere.Count > 0) Plugin.Log.LogInfo("Missing method scan checked these as the game loaded them, not as they are on disk: " + string.Join(", ", MissingScan.LoadedFromElsewhere) + ".");
+                if (MissingScan.UnusedTypes.Count > 0) Plugin.Log.LogInfo("Missing method scan: these types aren't installed but nothing uses them (only listed in the DLL), so they can't fail: " + string.Join(", ", MissingScan.UnusedTypes.Distinct()) + ".");
                 if (MissingScan.LoadedFromMemory.Count > 0) Plugin.Log.LogInfo("Missing method scan skipped these (loaded from memory as a different build than the file): " + string.Join(", ", MissingScan.LoadedFromMemory) + ".");
             }
             Plugin.Log.LogInfo($"Missing method scan: {MissingScan.Files} DLLs checked in {MissingScan.Seconds:0.00} s on a background thread, {found.Count} problem(s){(MissingScan.Failure != null ? "; " + MissingScan.Failure : "")}.");

@@ -11,12 +11,13 @@ using Mono.Cecil;
 
 namespace BlameFinderLaunch
 {
-    /// <summary>BepInEx preloader entry. Changes no assembly: it only starts the launch timer before any plugin loads.</summary>
+    /// <summary>BepInEx preloader entry. Changes no assembly: it only starts the launch timer and the early error
+    /// listener (Early.cs) before any plugin loads.</summary>
     public static class Patcher
     {
         public static IEnumerable<string> TargetDLLs { get; } = Array.Empty<string>();
         public static void Patch(AssemblyDefinition _) { }
-        public static void Initialize() => Launch.Start();
+        public static void Initialize() { EarlyErrors.Start(); Launch.Start(); }
         public static void Finish() => Launch.Mark("preloader done");
     }
 

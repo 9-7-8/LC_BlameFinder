@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.2.0
+- **Fixed: errors from mods that load before Blame Finder were missed.** BepInEx starts plugins in alphabetical order of their ID, so most mods start first, and an error while they started (for example a bundle Unity can't load) never reached Blame Finder. The new preloader now listens from the very start and hands those errors over, with the code that logged them.
+- **Fixed: false "missing type" report for Mirage.** A type a mod's DLL only lists but never uses (Mirage lists FSharp.Core's `LowPlusPriority`, which MirageCore's FSharp.Core doesn't have) can't fail, so it is no longer reported as a problem; it's mentioned in one Info line instead.
 - **New: launch time and memory.** The report has a new LAUNCH TIME AND MEMORY section: when each stage of the launch finished (preloader, plugins, main menu, first time in the ship) and how much memory the game had then; the plugins that took longest to start; how much memory each mod's asset bundles added (approximate); and the longest pauses in the log before the main menu. One summary line goes to the log at the main menu.
 - Comes with a small preloader (`BepInEx/patchers/BlameFinder/BlameFinder.Preloader.dll`) so the timer starts before any mod loads. It changes no game or mod files; its patches on Unity's asset bundle loading only measure. Turn it off with Parts > Launch time and memory.
 

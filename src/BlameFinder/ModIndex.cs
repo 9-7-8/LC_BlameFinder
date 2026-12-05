@@ -123,6 +123,7 @@ namespace BlameFinderMod
             {
                 if (a == typeof(ModIndex).Assembly) return CodeKind.Self;
                 string name = a.GetName().Name;
+                if (name == "BlameFinder.Preloader") return CodeKind.Self;
                 if (a.IsDynamic) return CodeKind.Infrastructure;
                 if (name.StartsWith("Assembly-CSharp", StringComparison.OrdinalIgnoreCase) && !name.Contains("firstpass")) return CodeKind.Game;
                 string loc = "";

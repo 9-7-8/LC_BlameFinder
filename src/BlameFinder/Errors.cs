@@ -83,7 +83,25 @@ namespace BlameFinderMod
             public void Dispose() { }
         }
 
-        static void Add(string level, string source, string message, string stack)
+        /// <summary>Errors logged before our Awake, kept by the preloader (BlameFinder.Preloader, Early.cs) with the stack
+        /// it took when they were logged. BepInEx's copy of Unity's log ("Unity Log") loses the log type: exceptions are
+        /// the ones with "Stack trace:" added.</summary>
+        internal static void AddEarly(string level, string source, string message, StackTrace captured, DateTime time)
+        {
+            message = message ?? "";
+            string stack = "";
+            if (source == "Unity Log")
+            {
+                source = "Unity";
+                const string mark = "\nStack trace:\n";
+                int i = message.IndexOf(mark, StringComparison.Ordinal);
+                if (i >= 0) { stack = message.Substring(i + mark.Length); message = message.Substring(0, i); level = "Exception"; }
+            }
+            Add(level, source, message, stack, "starting up, before Blame Finder loaded", captured ?? NoStack, time);
+        }
+        static readonly StackTrace NoStack = new StackTrace(0, false);
+
+        static void Add(string level, string source, string message, string stack, string phase = null, StackTrace captured = null, DateTime? time = null)
         {
             message = message ?? ""; stack = stack ?? "";
             string first = FirstLine(message);
@@ -94,13 +112,13 @@ namespace BlameFinderMod
                 Total++;
                 if (byKey.TryGetValue(key, out r)) { r.Count++; Dirty = true; return; }
                 if (byKey.Count >= MaxDistinct) { Overflow++; return; }
-                r = new ErrorRecord { Key = key, Level = level, Source = source, Message = Cap(message, 4000), Stack = Cap(stack, 8000), FirstPhase = Plugin.Phase, FirstTime = DateTime.Now, FirstSeconds = (float)clock.Elapsed.TotalSeconds };
+                r = new ErrorRecord { Key = key, Level = level, Source = source, Message = Cap(message, 4000), Stack = Cap(stack, 8000), FirstPhase = phase ?? Plugin.Phase, FirstTime = time ?? DateTime.Now, FirstSeconds = (float)clock.Elapsed.TotalSeconds };
                 byKey[key] = r;
                 all.Add(r);
             }
             // No stack from Unity or the mod: take one now, while we're still inside the call that logged it.
             if (stack.Trim().Length == 0 && AtLines(message).Length == 0 && Plugin.CaptureStacks)
-                try { r.Captured = new StackTrace(1, false); } catch { }
+                try { r.Captured = captured == NoStack ? null : captured ?? new StackTrace(1, false); } catch { }
             fresh.Enqueue(r);
             Dirty = true;
         }

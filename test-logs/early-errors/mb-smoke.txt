@@ -1,0 +1,18 @@
+DONE
+0 exceptions, 3 errors
+3 error(s) logged before the smoke test loaded (read from LogOutput.log)
+
+   15.4 s  OK   reached the main menu
+   39.0 s  OK   new save, in the ship
+   83.5 s  OK   landed on 41 Experimentation (interior built: True)
+  106.6 s  OK   died
+  138.2 s  OK   ship took off, back in orbit
+  158.2 s  OK   alive again in orbit
+
+--- errors and exceptions ---
+[before the smoke test loaded] Error: Unknown error occurred while loading 'archive:/CAB-363f6c1b45e8e016d4607824f0d3b2f5/CAB-363f6c1b45e8e016d4607824f0d3b2f5'.
+    
+[before the smoke test loaded] Error: The AssetBundle '%USERPROFILE%\AppData\Roaming\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MB-BlameFinder\BepInEx\plugins\9_7_8-SellBodiesFixed_v81_Fork\SellBodies\sellbodies' can't be loaded because it was not built with the right version or build target.
+    
+[before the smoke test loaded] Error from Sell Bodies: Could not load the asset bundle at %USERPROFILE%\AppData\Roaming\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MB-BlameFinder\BepInEx\plugins\9_7_8-SellBodiesFixed_v81_Fork\SellBodies\sellbodies; Sell Bodies is off.
+    

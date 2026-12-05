@@ -1,0 +1,116 @@
+Blame Finder 0.2.0 report
+Written 2026-12-04 22:47:31, 2 min 32 s after the game started. Now: quitting.
+Game version: v81. BepInEx plugins loaded: 6.
+Every distinct error since the game started, and the mod it most likely comes from. "Most likely" is a
+best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.
+
+SUMMARY
+  Sell Bodies (9_7_8-SellBodiesFixed_v81_Fork 81.0.1): 3 distinct errors, 3 times
+  In total: 3 errors (3 distinct).
+
+MISSING METHODS, FIELDS AND TYPES (startup scan)
+  Checked 6 DLLs in 0.1 s.
+  Nothing missing: every installed mod only uses methods, fields and types this game and its installed mods have.
+
+BAD DATA (left by one mod, often tripped over by another)
+  None found in the terminal, item list or moons' spawn lists.
+
+LAUNCH TIME AND MEMORY
+  Seconds after the game process started, with the game's memory then
+  (commit: memory Windows has promised the game; running out of it crashes the game):
+        6.1 s  Blame Finder's preloader started     337 MB
+        6.5 s  preloader done                       340 MB
+        8.9 s  chainloader ready                    986 MB
+       10.9 s  plugins loaded                       1,014 MB
+       29.8 s  main menu                            3,274 MB
+       53.2 s  in the ship (first time)             3,969 MB
+  Highest commit up to the main menu: 3,300 MB.
+  Highest commit so far: 4,506 MB; now 4,497 MB.
+
+  Slowest plugins to load (6 plugins took 1.9 s in all). Each is the time from BepInEx's "Loading [plugin]"
+  line to the next one: the plugin's Awake, including its Harmony patches. Work it does later (Start, coroutines) isn't in it.
+      1.06 s  Sell Bodies 81.0.1  (9_7_8-SellBodiesFixed_v81_Fork)
+      0.33 s  LethalConfig 1.4.6  (AinaVT-LethalConfig)
+      0.20 s  Lethal Company Input Utils 0.7.14  (Rune580-LethalCompany_InputUtils)
+      0.16 s  LethalLib 1.2.0  (Evaisa-LethalLib)
+      0.08 s  Blame Finder 0.2.0  (9_7_8-BlameFinder)
+      0.02 s  Modpack Builder smoke test 1.0.0  (ModpackBuilderSmokeTest)
+
+  Asset bundles by mod, most memory first (4 mods; 4 bundles loaded at once, 0 in the background, 26 asset loads):
+     memory    time  bundles  assets  mod
+         6 MB   0.02 s      1       6  Rune580-LethalCompany_InputUtils
+         3 MB   0.05 s      1      19  AinaVT-LethalConfig
+         2 MB   0.03 s      1       1  Evaisa-LethalLib
+         0 MB   0.01 s      1       0  9_7_8-SellBodiesFixed_v81_Fork
+    Memory is the change in the game's commit while that mod's bundles and assets loaded: approximate, because other
+    threads allocate at the same time (it can even be negative). Bundles loaded in the background (LethalLevelLoader's moons)
+    overlap, so only their file size is shown. Memory used by a mod's code isn't measured.
+
+  Longest pauses in the log before the main menu (the slow work happened after the first line):
+      7.08 s at 14.5 s, after: [Unity Log] dxgi: swapchain SetFullscreenState failed (887a0022).
+              next line: [Blame Finder] Indexed 6 plugins in 14 ms on the main thread.
+      3.54 s at 10.9 s, after: [BepInEx] Chainloader startup complete
+              next line: [Unity Log] dxgi: swapchain SetFullscreenState failed (887a0022).
+      2.36 s at 6.5 s, after: [BepInEx] Preloader finished
+              next line: [BepInEx] BepInEx 5.4.23.5 - Lethal Company (4/5/2026 11:32:50 AM)
+      1.79 s at 24.5 s, after: [Unity Log] Failed to change display to ExclusiveFullscreen...reverting to FullscreenWindow
+              next line: [Unity Log] Facepunch transport is disabled.
+      1.45 s at 22.9 s, after: [Unity Log] Failed to change display to ExclusiveFullscreen...reverting to FullscreenWindow
+              next line: [Unity Log] Saving changed settings
+      1.06 s at 9.8 s, after: [BepInEx] Loading [Sell Bodies 81.0.1]
+              next line: [Unity Log] Unknown error occurred while loading 'archive:/CAB-363f6c1b45e8e016d4607824f0d3b2f5/CAB-3…
+      0.57 s at 22.3 s, after: [Blame Finder] Missing method scan: 6 DLLs checked in 0.10 s on a background thread, 0 problem(s).
+              next line: [Unity Log] dxgi: swapchain SetFullscreenState failed (887a0022).
+      0.48 s at 21.6 s, after: [Blame Finder] Could not load the asset bundle at %USERPROFILE%\AppData\Roaming\Thunderstore Mod Manage…
+              next line: [Unity Log] Failed to change display to ExclusiveFullscreen...reverting to FullscreenWindow
+      0.39 s at 6.2 s, after: [BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+              next line: [BepInEx] Preloader finished
+  Blame Finder's own measuring took 3 ms.
+
+ERRORS BY MOD
+
+=== Sell Bodies (9_7_8-SellBodiesFixed_v81_Fork 81.0.1): 3 distinct errors, 3 times
+[1] Unknown error occurred while loading 'archive:/CAB-363f6c1b45e8e016d4607824f0d3b2f5/CAB-3… in AssetBundle.LoadFromFile: 1 time, first seen starting up, before Blame Finder loaded at 22:44:48
+    Error from Unity's log: Unknown error occurred while loading 'archive:/CAB-363f6c1b45e8e016d4607824f0d3b2f5/CAB-363f6c1b45e8e016d4607824f0d3b2f5'.
+    Why: most likely Sell Bodies: first mod code in the stack when it was logged
+    Mods patching AssetBundle.LoadFromFile: Harmony ID nine78.blamefinder.launch (prefix), Harmony ID nine78.blamefinder.launch (finalizer)
+    Stack when it was logged (Unity gave none; Blame Finder took it):
+      UnityEngine.AssetBundle.LoadFromFile_Internal (captured)
+      UnityEngine.AssetBundle.DMD<UnityEngine.AssetBundle::LoadFromFile> (captured)
+      SellBodies.Plugin.Awake (captured)
+      UnityEngine.GameObject.Internal_AddComponentWithType (captured)
+      UnityEngine.GameObject.AddComponent (captured)
+      BepInEx.Bootstrap.Chainloader.Start (captured)
+      UnityEngine.Application..cctor (captured)
+      UnityEngine.XR.Management.XRGeneralSettings.Awake (captured)
+[2] The AssetBundle '%USERPROFILE%\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Letha… in AssetBundle.LoadFromFile: 1 time, first seen starting up, before Blame Finder loaded at 22:44:48
+    Error from Unity's log: The AssetBundle '%USERPROFILE%\AppData\Roaming\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MB-BlameFinder\BepInEx\plugins\9_7_8-SellBodiesFixed_v81_Fork\SellBodies\sellbodies' can't be loaded because it was not built with the right version or build target.
+    Why: most likely Sell Bodies: first mod code in the stack when it was logged
+    Mods patching AssetBundle.LoadFromFile: Harmony ID nine78.blamefinder.launch (prefix), Harmony ID nine78.blamefinder.launch (finalizer)
+    Stack when it was logged (Unity gave none; Blame Finder took it):
+      UnityEngine.AssetBundle.LoadFromFile_Internal (captured)
+      UnityEngine.AssetBundle.DMD<UnityEngine.AssetBundle::LoadFromFile> (captured)
+      SellBodies.Plugin.Awake (captured)
+      UnityEngine.GameObject.Internal_AddComponentWithType (captured)
+      UnityEngine.GameObject.AddComponent (captured)
+      BepInEx.Bootstrap.Chainloader.Start (captured)
+      UnityEngine.Application..cctor (captured)
+      UnityEngine.XR.Management.XRGeneralSettings.Awake (captured)
+[3] Could not load the asset bundle at %USERPROFILE%\AppData\Roaming\Thunderstore Mod Manage…: 1 time, first seen starting up, before Blame Finder loaded at 22:44:48
+    Error from log source "Sell Bodies": Could not load the asset bundle at %USERPROFILE%\AppData\Roaming\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MB-BlameFinder\BepInEx\plugins\9_7_8-SellBodiesFixed_v81_Fork\SellBodies\sellbodies; Sell Bodies is off.
+    Why: most likely Sell Bodies: first mod code in the stack when it was logged
+    Stack when it was logged (Unity gave none; Blame Finder took it):
+      SellBodies.Plugin.Awake (captured)
+      UnityEngine.GameObject.Internal_AddComponentWithType (captured)
+      UnityEngine.GameObject.AddComponent (captured)
+      BepInEx.Bootstrap.Chainloader.Start (captured)
+      UnityEngine.Application..cctor (captured)
+      UnityEngine.XR.Management.XRGeneralSettings.Awake (captured)
+
+PLUGINS (6)
+  Blame Finder 0.2.0 (nine78.blamefinder) from 9_7_8-BlameFinder 0.2.0
+  Lethal Company Input Utils 0.7.14 (com.rune580.LethalCompanyInputUtils) from Rune580-LethalCompany_InputUtils 0.7.14
+  LethalConfig 1.4.6 (ainavt.lc.lethalconfig) from AinaVT-LethalConfig 1.4.6
+  LethalLib 1.2.0 (evaisa.lethallib) from Evaisa-LethalLib 1.2.0
+  Modpack Builder smoke test 1.0.0 (modpackbuilder.smoketest) from ModpackBuilderSmokeTest
+  Sell Bodies 81.0.1 (Entity378.sellbodies) from 9_7_8-SellBodiesFixed_v81_Fork 81.0.1

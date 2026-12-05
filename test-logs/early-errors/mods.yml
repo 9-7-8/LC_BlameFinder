@@ -1,0 +1,146 @@
+- manifestVersion: 1
+  name: "BepInEx-BepInExPack"
+  authorName: "BepInEx"
+  websiteUrl: "https://github.com/BepInEx/BepInEx"
+  displayName: "BepInExPack"
+  description: "BepInEx pack for Mono Unity games. Preconfigured and ready to use."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1795804014609
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 5
+    minor: 4
+    patch: 2305
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-HookGenPatcher"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/harbingerofme/Bepinex.Monomod.HookGenPatcher"
+  displayName: "HookGenPatcher"
+  description: "Generates MonoMod.RuntimeDetour.HookGen's MMHOOK file during the BepInEx preloader phase."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453070170
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 0
+    patch: 5
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour"
+  description: "Easy and convenient .NET detouring library, powered by MonoMod.RuntimeDetour."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453070879
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour_BepInEx_5"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour_BepInEx_5"
+  description: "HarmonyX interop & BepInEx 5 logger integration for MonoDetour. Initializes MonoDetour early as a side effect."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453071523
+  loaders: []
+  dependencies:
+    - "MonoDetour-MonoDetour-0.7.1900"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-LethalLib"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/EvaisaDev/LethalLib"
+  displayName: "LethalLib"
+  description: "Personal modding tools for Lethal Company"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453072240
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-HookGenPatcher-0.0.5"
+    - "MonoDetour-MonoDetour_BepInEx_5-0.6.3"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 2
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "Rune580-LethalCompany_InputUtils"
+  authorName: "Rune580"
+  websiteUrl: "https://github.com/Rune580/LethalCompanyInputUtils"
+  displayName: "LethalCompany_InputUtils"
+  description: "API/Library for creating Unity InputActions with in-game re-binding support. Provides an alternative UI that allows for supporting mods to have in-game re-bindable keybinds."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453072997
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2305"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 14
+  enabled: true
+- manifestVersion: 1
+  name: "AinaVT-LethalConfig"
+  authorName: "AinaVT"
+  websiteUrl: "https://github.com/AinaVT/LethalConfig"
+  displayName: "LethalConfig"
+  description: "Provides an in-game config menu for players to edit their configs, and an API for other mods to use and customize their entries."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796453073863
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 4
+    patch: 6
+  enabled: true

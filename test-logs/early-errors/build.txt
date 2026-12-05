@@ -1,0 +1,8 @@
+RESOLVED 6 mods ( 4 wanted + 2 dependencies )
+OK   Evaisa-HookGenPatcher 0.0.5 
+OK   MonoDetour-MonoDetour 0.7.1900 
+OK   MonoDetour-MonoDetour_BepInEx_5 0.7.1900 
+OK   Evaisa-LethalLib 1.2.0 
+OK   Rune580-LethalCompany_InputUtils 0.7.14 
+OK   AinaVT-LethalConfig 1.4.6 
+DONE 6 installed, 0 failed: []

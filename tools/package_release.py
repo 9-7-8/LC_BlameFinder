@@ -18,7 +18,7 @@ manifest = {
     "name": "BlameFinder",
     "version_number": version,
     "website_url": "https://github.com/9-7-8/LC_BlameFinder",
-    "description": "Which mod is causing the red errors? Names the most likely mod for every error, finds mods that call methods v81 removed, and writes a report to paste into bug reports. Hides nothing.",
+    "description": "Which mod is causing the red errors? Names the likely mod for every error, finds mods calling methods v81 removed, shows slow-to-load and memory-heavy mods, and writes a report for bug reports. Hides nothing.",
     "dependencies": ["BepInEx-BepInExPack-5.4.2305"],
 }
 assert len(manifest["description"]) <= 250, len(manifest["description"])
@@ -26,22 +26,29 @@ assert len(manifest["description"]) <= 250, len(manifest["description"])
 with open(at("release", "icon.png"), "rb") as f:
     assert struct.unpack(">II", f.read(24)[16:24]) == (256, 256), "the icon must be 256x256"
 
-dll = os.path.join(src, "bin", "Release", "netstandard2.1", "BlameFinder.dll")
-subprocess.run(["dotnet", "build", "-c", "Release", src, "-v", "q", "-nologo"], check=True)
-for s in glob.glob(os.path.join(src, "*.cs")) + [os.path.join(src, "BlameFinder.csproj")]:
+# built into src/out (not bin/Release, which the smoke test copies from while other runs may be going)
+out_dir = os.path.join(R, "src", "out")
+dll = os.path.join(out_dir, "BlameFinder.dll")
+pre_dll = os.path.join(out_dir, "BlameFinder.Preloader.dll")
+pre_src = at("src", "BlameFinder.Preloader")
+subprocess.run(["dotnet", "build", "-c", "Release", os.path.join(src, "BlameFinder.csproj"), "-o", out_dir, "-v", "q", "-nologo"], check=True)
+assert f"<Version>{version}</Version>" in open(os.path.join(pre_src, "BlameFinder.Preloader.csproj"), encoding="utf-8").read(), "the preloader has another version"
+for s in glob.glob(os.path.join(src, "*.cs")) + glob.glob(os.path.join(pre_src, "*.cs")) + [os.path.join(src, "BlameFinder.csproj")]:
     assert os.path.getmtime(dll) >= os.path.getmtime(s), "build again: " + os.path.basename(s) + " is newer than the DLL"
 
 # No test harness in a release build (Thunderstore's rule). Blame Finder has none, and this makes sure it stays that way.
 TEST_WORDS = ("Test", "Runner2", "SelfCheck")
 ilspy = os.path.join(os.path.expanduser("~"), ".dotnet", "tools", "ilspycmd")
-listing = subprocess.run([ilspy, "-l", "c", dll], capture_output=True, text=True, check=True).stdout
+listing = subprocess.run([ilspy, "-l", "c", dll], capture_output=True, text=True, check=True).stdout + subprocess.run([ilspy, "-l", "c", pre_dll], capture_output=True, text=True, check=True).stdout
 classes = [l.split(None, 1)[1] for l in listing.splitlines() if l.startswith("Class ")]
 assert "BlameFinderMod.Plugin" in classes, "ilspycmd listed no classes: " + listing
 test_code = [c for c in classes if any(w in c for w in TEST_WORDS)]
 assert not test_code, "the release DLL has test code: " + ", ".join(test_code)
 code = subprocess.run([ilspy, dll], capture_output=True, text=True, encoding="utf-8")
 assert code.returncode == 0 and "class Plugin" in code.stdout, "ilspycmd could not decompile the DLL: " + code.stderr[-300:]
-found = sorted(set(re.findall(r"--mb-|SmokeTest|--blame-finder-test", code.stdout)))
+pre_code = subprocess.run([ilspy, pre_dll], capture_output=True, text=True, encoding="utf-8")
+assert pre_code.returncode == 0 and "class Launch" in pre_code.stdout, "ilspycmd could not decompile the preloader: " + pre_code.stderr[-300:]
+found = sorted(set(re.findall(r"--mb-|SmokeTest|--blame-finder-test", code.stdout + pre_code.stdout)))
 assert not found, "the release DLL has test code in it: " + ", ".join(found)
 print("no test code in the release DLL (" + str(len(classes)) + " classes)")
 if "--check" in sys.argv: sys.exit(0)
@@ -52,8 +59,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for name in ("icon.png", "README.md", "CHANGELOG.md"): z.write(at("release", name), name)
     z.write(at("LICENSE"), "LICENSE")
     z.write(dll, "BepInEx/plugins/BlameFinder/BlameFinder.dll")
+    z.write(pre_dll, "BepInEx/patchers/BlameFinder/BlameFinder.Preloader.dll")
 print("PACKAGE", out, os.path.getsize(out) // 1024, "KB; description", len(manifest["description"]), "characters")
-expected = {"manifest.json", "icon.png", "README.md", "CHANGELOG.md", "LICENSE", "BepInEx/plugins/BlameFinder/BlameFinder.dll"}
+expected = {"manifest.json", "icon.png", "README.md", "CHANGELOG.md", "LICENSE", "BepInEx/plugins/BlameFinder/BlameFinder.dll", "BepInEx/patchers/BlameFinder/BlameFinder.Preloader.dll"}
 with zipfile.ZipFile(out) as z:
     assert set(z.namelist()) == expected, z.namelist()   # nothing from the game or other mods
     for i in z.infolist():

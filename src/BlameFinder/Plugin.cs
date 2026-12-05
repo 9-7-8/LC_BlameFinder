@@ -19,7 +19,7 @@ namespace BlameFinderMod
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.1.1";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.0";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;
@@ -35,6 +35,7 @@ namespace BlameFinderMod
             BlameOn = Config.Bind("Parts", "Blame errors", true, "Watch the log for errors and exceptions, and name the mod each one most likely comes from (from its stack trace, Harmony's patch list and the startup scan). Restart the game after changing it.").Value;
             ScanOn = Config.Bind("Parts", "Missing method scan", true, "At startup, on a background thread, check every mod DLL for methods, fields and types this game version (or the installed version of another mod) doesn't have. These cause \"MissingMethodException: Method not found\" errors that often have no stack trace. Restart the game after changing it.").Value;
             DataOn = Config.Bind("Parts", "Bad data checks", true, "When a scene loads, check the terminal's keywords and pages, the item list and the moons' enemy and scrap lists for empty entries that crash other mods, and name the mod that added them where possible (LethalLib's records). Restart the game after changing it.").Value;
+            Config.Bind("Parts", "Launch time and memory", true, "Time the launch (each stage, and each plugin's start-up) and measure how much memory each mod's asset bundles add, for the report's LAUNCH TIME AND MEMORY section. Uses read-only patches on Unity's asset bundle loading. Restart the game after changing it.");
             logLines = Config.Bind("Report", "Log lines", true, "Add one Warning line to the log for each distinct error (repeats are counted, not logged again), each missing method and each piece of bad data. Takes effect straight away.");
             report = Config.Bind("Report", "Report file", true, "Write BepInEx/BlameFinder-report.txt: every distinct error with its count, the likely mod, the reason, and the first lines of its stack. Plain text to paste into a bug report. Takes effect straight away.");
             stackLines = Config.Bind("Report", "Stack lines", 8, new ConfigDescription("How many stack trace lines the report shows for each error. Takes effect straight away.", new AcceptableValueRange<int>(1, 40)));
@@ -87,7 +88,7 @@ namespace BlameFinderMod
             try { ModIndex.Build(); } catch (Exception e) { Plugin.Internal("plugin list", e); }
             Plugin.Log.LogInfo($"Indexed {ModIndex.PluginCount} plugins in {sw.Elapsed.TotalMilliseconds:0} ms on the main thread.");
             if (Plugin.ScanOn) MissingScan.Start();
-            SceneManager.activeSceneChanged += (a, b) => { scene = b.name ?? ""; lastState = -1; try { UpdatePhase(); } catch { } };
+            SceneManager.activeSceneChanged += (a, b) => { scene = b.name ?? ""; LaunchLink.Scene(scene); lastState = -1; try { UpdatePhase(); } catch { } };
             // the phase is set as soon as a scene has loaded, before its objects' Start (where many mods' errors happen)
             SceneManager.sceneLoaded += (s, m) => { lastState = -1; try { UpdatePhase(); } catch { } };
             if (Plugin.DataOn) SceneManager.sceneLoaded += OnScene;

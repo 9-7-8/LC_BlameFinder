@@ -5,7 +5,7 @@
     <RootNamespace>BlameFinderMod</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <!-- no debug file: it would put this PC's folder path inside the DLL -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
@@ -27,6 +27,10 @@
     <Reference Include="Unity.Netcode.Runtime"><HintPath>$(GameManaged)\Unity.Netcode.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the launch timer runs as a preloader patcher (BepInEx/patchers); this plugin only reads it, and copes if it's missing -->
+    <ProjectReference Include="..\BlameFinder.Preloader\BlameFinder.Preloader.csproj"><Private>false</Private></ProjectReference>
   </ItemGroup>
   <!-- the self test (SelfTest.cs, tools/test-run.sh selftest) is test code: only in Debug builds, never in a release -->
   <ItemGroup Condition="'$(Configuration)' != 'Debug'">

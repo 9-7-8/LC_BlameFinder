@@ -1,0 +1,225 @@
+Blame Finder 0.2.0 report
+Written 2026-12-04 16:26:02, 3 min 1 s after the game started. Now: quitting.
+Game version: v81 (mods changed the lobby version number to 10031). BepInEx plugins loaded: 119.
+Every distinct error since the game started, and the mod it most likely comes from. "Most likely" is a
+best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.
+
+SUMMARY
+  No errors so far.
+  In total: 0 errors (0 distinct).
+
+MISSING METHODS, FIELDS AND TYPES (startup scan)
+  Checked 122 DLLs in 1.2 s.
+  Checked as loaded, not as on disk (a preloader loads another copy): HoarderBugUseItems.dll (loaded from BepInEx/cache/HoarderBugUseItemsV81Patch/D2145FADDD6D9177/HoarderBugUseItems.dll), VoodooEnemy.dll (loaded from BepInEx/cache/VoodooEnemyV81Patch/05F537FF19489E70/VoodooEnemy.dll), JigglePhysicsPlugin.dll (loaded from BepInEx/plugins/HGG-JigglePhysicsPlugin/JigglePhysicsPlugin.dll).
+  Nothing missing: every installed mod only uses methods, fields and types this game and its installed mods have.
+
+BAD DATA (left by one mod, often tripped over by another)
+  None found in the terminal, item list or moons' spawn lists.
+
+LAUNCH TIME AND MEMORY
+  Seconds after the game process started, with the game's memory then
+  (commit: memory Windows has promised the game; running out of it crashes the game):
+        2.5 s  Blame Finder's preloader started     138 MB
+        4.3 s  preloader done                       176 MB
+        6.8 s  chainloader ready                    979 MB
+       72.2 s  plugins loaded                       5,567 MB
+       93.4 s  main menu                            10,317 MB
+      118.9 s  in the ship (first time)             11,004 MB
+  Highest commit up to the main menu: 10,319 MB.
+  Highest commit so far: 14,399 MB; now 12,879 MB.
+
+  Slowest plugins to load (119 plugins took 65.2 s in all). Each is the time from BepInEx's "Loading [plugin]"
+  line to the next one: the plugin's Awake, including its Harmony patches. Work it does later (Start, coroutines) isn't in it.
+     18.19 s  MoreCompany 1.14.0  (notnotnotswipez-MoreCompany)
+     13.23 s  More Ship Upgrades 3.14.3  (malco-Lategame_Upgrades)
+      4.47 s  BadAssCompany 1.2.2  (Gemumoddo-BadAssCompany)
+      4.24 s  Sell Bodies 1.14.1  (Entity378-SellBodiesFixed)
+      2.62 s  Lootable Music Tapes 1.0.1  (ohotdog-LootableMusicTapes)
+      2.58 s  Custom Emotes API 1.18.0  (Gemumoddo-LethalEmotesAPI)
+      1.69 s  Modpack Harmonizer 0.1.3  (9_7_8-Modpack_Harmonizer)
+      1.29 s  Monster Plushies 1.2.9  (Scintesto-Monster_Plushies)
+      1.13 s  MoreHead 1.2.5  (Mhz-MoreHead)
+      1.03 s  Company R&D 0.5.5  (9_7_8-CompanyRnD)
+      0.93 s  DawnLib 0.9.27  (TeamXiaolan-DawnLib)
+      0.75 s  DinguPet 0.8.0  (SEXO67-DinguPet)
+      0.73 s  Needy Cats 1.2.5  (Jordo-NeedyCats)
+      0.66 s  FacilityMeltdown 2.7.5  (loaforc-FacilityMeltdown)
+      0.62 s  Mimics 2.7.4  (x753-Mimics)
+
+  Asset bundles by mod, most memory first (64 mods; 535 bundles loaded at once, 11 in the background, 2,037 asset loads):
+     memory    time  bundles  assets  mod
+       487 MB   5.85 s     40      40  Sluka-CosmeticMegapack
+       387 MB   1.16 s      0       5  Repyl-PeterGriffinHouse  + 1 in the background (86 MB of files, done by 78.2 s)
+       339 MB   4.35 s      8     662  Gemumoddo-BadAssCompany
+       310 MB   0.81 s      0       6  Guodan-Crest  + 1 in the background (37 MB of files, done by 79.5 s)
+       308 MB   2.58 s     40      40  NiaNation-AbsasCosmetics
+       299 MB   3.86 s      1      35  Entity378-SellBodiesFixed
+       268 MB   1.16 s      0       6  Metrollen-FNAF_Moon  + 1 in the background (163 MB of files, done by 77.0 s)
+       259 MB   2.58 s     39      39  broiiler-inacraft_cosmetics_megapack
+       226 MB   0.89 s      0       5  quackandcheese-MinecraftTaigaMoon  + 1 in the background (33 MB of files, done by 80.4 s)
+       188 MB   0.55 s      0       6  LethalMatt-Outpost_31  + 1 in the background (78 MB of files, done by 78.7 s)
+       154 MB   1.54 s     71      71  PupVR-Pups_Cute_Cosmetics
+       146 MB   1.26 s      1     190  malco-Lategame_Upgrades
+       104 MB   1.27 s     50      50  Insomniax-InsomniaxCosmetics
+        99 MB   1.20 s      1      13  Scintesto-Monster_Plushies
+        98 MB   0.67 s      1       5  SEXO67-DinguPet
+        92 MB   0.46 s     23      23  bandaidroo-BandaidsMegaCosmetics
+        84 MB   0.78 s      1      11  Jordo-NeedyCats
+        83 MB   0.69 s     56      56  AtomicStudio-Atomics_Cosmetics
+        70 MB   0.59 s     20      20  Hexa-Hexas_Cosmetics
+        68 MB   2.58 s      1      54  ohotdog-LootableMusicTapes
+        66 MB   0.07 s      0       5  Caigan-Tokucade_Scrap  + 1 in the background (10 MB of files, done by 80.5 s)
+        54 MB   0.35 s      0       5  sfDesat-Orion  + 1 in the background (3 MB of files, done by 81.4 s)
+        50 MB   0.11 s      0       5  Zingar-Atlas_Abyss  + 1 in the background (6 MB of files, done by 80.7 s)
+        45 MB   0.62 s     42      42  UnLuckyNikolay-RandomCosmetics
+        40 MB   0.33 s      0       5  sfDesat-Aquatis  + 1 in the background (4 MB of files, done by 81.1 s)
+    ... and 39 more mods.
+    Memory is the change in the game's commit while that mod's bundles and assets loaded: approximate, because other
+    threads allocate at the same time (it can even be negative). Bundles loaded in the background (LethalLevelLoader's moons)
+    overlap, so only their file size is shown. Memory used by a mod's code isn't measured.
+
+  Longest pauses in the log before the main menu (the slow work happened after the first line):
+     11.17 s at 11.7 s, after: [BepInEx] Loading [More Ship Upgrades 3.14.3]
+              next line: [CSync] Successfully registered config instance InstanceKey { Guid = com.malco.lethalcompany.more…
+      5.30 s at 83.0 s, after: [BepInEx] [UnityInput] Using NewInputSystem
+              next line: [Mellowdy.CruiserTunes] Finished loading songs, final song count at:81
+      4.13 s at 52.5 s, after: [BepInEx] Loading [Sell Bodies 1.14.1]
+              next line: [Sell Bodies] Set Hoarding bug to drop Dead Hoarder Bug
+      3.63 s at 72.3 s, after: [LethalLevelLoader] Additional LethalLevelLoader Compatibilities Done.
+              next line: [Unity Log] The referenced script (WhoopieCushionTrigger) on this Behaviour is missing!
+      2.58 s at 66.3 s, after: [BepInEx] Loading [Lootable Music Tapes 1.0.1]
+              next line: [LethalLib] Item Cassette - Na Zare has an invalid weight of 0.05, resetting to weight of 1, please c…
+      2.57 s at 46.5 s, after: [BepInEx] Loading [BadAssCompany 1.2.2]
+              next line: [Custom Emotes API] Loaded AssetBundle: badassemotes
+      2.57 s at 43.9 s, after: [BepInEx] Loading [Custom Emotes API 1.18.0]
+              next line: [Custom Emotes API] display name wasn't set, using
+      2.08 s at 89.3 s, after: [FastStartup.Savers.LaunchOptions] Skipping launch options, defaulting to Online.
+              next line: [PathfindingLib] Changed prefabbed NavMeshAgent ButlerBees's area mask from 0xFFFFFFFF to 0xFFFFFFFF to al…
+      1.53 s at 5.3 s, after: [Modpack Harmonizer/Startup] FastStartup: its splash loop counts its Duration from when the game has finished loading …
+              next line: [BepInEx] BepInEx 5.4.23.5 - Lethal Company (4/5/2026 11:32:50 AM)
+      1.31 s at 49.2 s, after: [Custom Emotes API] Loaded AssetBundle: badassemotesifustage
+              next line: [Custom Emotes API] Loaded AssetBundle: badassupdate10and11
+  Blame Finder's own measuring took 40 ms.
+
+ERRORS BY MOD
+
+PLUGINS (119)
+  Always Pickup 1.0.0 (NutNutty.AlwaysPickup) from NutNutty-AlwaysPickup 1.2.0
+  AutoFlyToCompany 1.0.1 (Blink.AutoFlyToCompany) from blink9803-AutoFlyToCompany 1.0.1
+  BadAssCompany 1.2.2 (com.weliveinasociety.badasscompany) from Gemumoddo-BadAssCompany 1.3.1
+  BetterStamina 1.5.7 (FlipMods.BetterStamina) from FlipMods-BetterStamina 1.5.7
+  Blame Finder 0.2.0 (nine78.blamefinder) from 9_7_8-BlameFinder 0.2.0
+  BoomboxController 1.2.7 (KoderTech.BoomboxController) from KoderTeh-Boombox_Controller 1.2.7
+  Buffed Presents 0.0.5 (com.redcrowbar.buffedpresents) from RedCrowbar-BuffedPresents 0.0.5
+  Buyable Knives 1.0.0 (IyeQ.BuyableKnives) from iyeq-Buyable_Kitchen_Knives 1.0.0
+  Buyable Shotgun 1.3.0 (MegaPiggy.BuyableShotgun) from MegaPiggy-BuyableShotgun 1.3.0
+  Buyable Shotgun Shells 1.3.0 (MegaPiggy.BuyableShotgunShells) from MegaPiggy-BuyableShotgunShells 1.3.0
+  Cirno Fumo Scrap 2.0.1 (badham.lc.cirnoscrap) from Badham_Mods-CirnoFumoScrap 2.0.1
+  CoilHeadStare 1.1.0 (TDP.CoilHeadStare) from TwinDimensionalProductions-CoilHeadStare 1.1.0
+  Collider Fix 0.1.2 (nine78.colliderfix) from 9_7_8-ColliderFix 0.1.2
+  Company R&D 0.5.5 (nine78.companyrnd) from 9_7_8-CompanyRnD 0.5.5
+  CompanyCruiserFix 1.0.2 (CompanyCruiserFix) from DiFFoZ-CompanyCruiserFix 1.0.5
+  CreepyBrackens 1.0.0 (ColtG5.CreepyBrackens) from J_Mods-CreepyBrackens 1.0.0
+  Crew Expendable 0.1.4 (nine78.crewexpendable) from 9_7_8-CrewExpendable 0.1.4
+  CrossHair 1.1.1 (com.ctnoriginals.crosshair) from CTNOriginals-CrossHair 1.1.2
+  CruiserTunes 1.3.0 (Mellowdy.CruiserTunes) from Mellowdy-CruiserTunes 1.3.8
+  CruiserVolumeControl 1.0.1 (CruiserVolumeControl) from lolieg-CruiserVolumeControl 1.0.2
+  CSync 5.0.1 (com.sigurd.csync) from Sigurd-CSync 5.0.1
+  Custom Emotes API 1.18.0 (com.weliveinasociety.CustomEmotesAPI) from Gemumoddo-LethalEmotesAPI 1.18.0
+  Custom Item Behaviour Library 1.2.11 (com.github.WhiteSpike.CustomItemBehaviourLibrary) from WhiteSpike-Custom_Item_Behaviour_Library 1.2.11
+  Custom Sounds v81 Fork 81.1.0 (CustomSounds) from 9_7_8-CustomSounds_v81_Fork 81.1.0
+  DawnLib 0.9.27 (com.github.teamxiaolan.dawnlib) from TeamXiaolan-DawnLib 0.9.27
+  DawnLib.Compatibility 0.9.27 (com.github.teamxiaolan.dawnlib.compatibility) from TeamXiaolan-DawnLib 0.9.27
+  DawnLib.DuskMod 0.9.27 (com.github.teamxiaolan.dawnlib.dusk) from TeamXiaolan-DawnLib 0.9.27
+  Death Animations 0.1.0 (com.chillosophia.deathanimations) from chillosopher-DeathAnimations 0.1.5
+  DestroyItemInSlotFix 1.0.0 (JacobG5.DestroyItemInSlotFix) from JacobG5-DestroyItemInSlotFix 1.0.0
+  DetailedScan 1.2.2 (fivetoofive.DetailedScan) from fivetoofive-DetailedScan 1.2.2
+  DinguPet 0.8.0 (com.tavin.dingupet) from SEXO67-DinguPet 0.8.0
+  DuckMod 1.6.0.0 (Dio93.DuckMod) from Dio93-DuckMod 1.6.0
+  Enemy Sound Fixes 1.9.23 (butterystancakes.lethalcompany.enemysoundfixes) from ButteryStancakes-EnemySoundFixes 1.9.23
+  EnemyScan 1.2.1 (299792458.EnemyScan) from 299792458-ScanForEnemies 1.2.1
+  EverythingCanDieAlternative 1.1.83 (nwnt.EverythingCanDieAlternative) from Lutschlon-EverythingCanDieAlternative 1.1.83
+  FacilityMeltdown 2.7.5 (me.loaforc.facilitymeltdown) from loaforc-FacilityMeltdown 2.7.5
+  FastStartup 1.1.2 (dev.flero.lethal.FastStartup) from flerouwu-LC_FastStartup 1.1.2
+  FreddyBracken 1.0.4 (FreddyBracken) from OrtonLongGaming-FreddyBracken 1.0.6
+  Free Jester 1.0.3 (atg.FreeJester) from atg-FreeJester 1.0.3
+  GetLootForKills 1.0.0 (GoldenKitten.GetLootForKills) from TheFluff-GetLootForKills 1.2.5
+  HazardControl 1.0.1 (HazardControl) from Sehelitar-HazardControl 1.0.1
+  HealthMetrics 1.0.0 (Matsuura.HealthMetrics) from matsuura-HealthMetrics 1.0.2
+  HoarderBugUseItems 1.0.0 (mattplays-HoarderBugUseItems) from mattplays-HoarderBugUseItems 1.0.3
+  HoldScanButton 1.0.0 (HoldScanButton) from FutureSavior-Hold_Scan_Button 1.1.2
+  Huntdown 1.6.4 (doggosuki.Huntdown) from doggosuki-Huntdown 1.6.5
+  Interactive Terminal API 1.3.3 (WhiteSpike.InteractiveTerminalAPI) from WhiteSpike-Interactive_Terminal_API 1.3.3
+  JigglePhysicsPlugin 1.1.2 (1.Waga.JigglePhysicsPlugin) from HGG-JigglePhysicsPlugin 1.1.21
+  JigglePhysicsPlugin 1.0.0 (JigglePhysicsPlugin) from PupVR-Pups_Cute_Cosmetics 1.1.5
+  JLL 1.10.1 (JacobG5.JLL) from JacobG5-JLL 1.10.1
+  JLLItemModule 1.3.7 (JacobG5.JLLItemModule) from JacobG5-JLL 1.10.1
+  KeepFurniture 1.0.0.0 (PixL.KeepFurniture) from PixL-KeepFurniture 1.0.0
+  KeepScrap 1.0.0 (KeepScrap) from Dammsugare-KeepScrap 1.0.0
+  KillItWithShovel 1.0.0 (MiffyL.KillItWithShovel) from MiffyL-Kill_It_With_Shovel 1.0.1
+  Land Mine Fart Reverb 1.0.3 (sunnobunno.landminefartreverb) from sunnobunno-LandMineFartReverb 1.0.3
+  LC Sound Tool v81 Fork 81.1.0 (LCSoundTool) from 9_7_8-LCSoundTool_v81_Fork 81.1.0
+  LCMaxSoundsFix 1.2.0 (.LCMaxSoundsFix) from Hardy-LCMaxSoundsFix 1.2.0
+  Lethal Company Input Utils 0.7.14 (com.rune580.LethalCompanyInputUtils) from Rune580-LethalCompany_InputUtils 0.7.14
+  LethalConfig 1.4.6 (ainavt.lc.lethalconfig) from AinaVT-LethalConfig 1.4.6
+  LethalFashion 1.0.8 (LethalFashion) from BatTeam-LethalFashion 1.0.8
+  LethalLevelLoader 1.7.13 (imabatby.lethallevelloader) from IAmBatby-LethalLevelLoader 1.7.13
+  LethalLib 1.2.0 (evaisa.lethallib) from Evaisa-LethalLib 1.2.0
+  LethalNetworkAPI 3.4.2 (LethalNetworkAPI) from xilophor-LethalNetworkAPI 3.4.2
+  Locker 1.6.3 (com.zealsprince.locker) from zealsprince-Locker 1.6.3
+  Lootable Music Tapes 1.0.1 (ohotdog.lootablemusictapes) from ohotdog-LootableMusicTapes 1.0.1
+  LRCCosmetics 1.0.0 (LRCCosmetics) from LRC-LRCCosmetics 1.3.0
+  Meme Soundboard 1.1.2.0 (florianbutz.memesoundboard) from Flof-MemeSoundboard 1.1.2
+  Mimics 2.7.4 (x753.Mimics) from x753-Mimics 2.7.4
+  MirrorDecor 1.3.3 (quackandcheese.mirrordecor) from quackandcheese-MirrorDecor 1.3.3
+  Modpack Builder smoke test 1.0.0 (modpackbuilder.smoketest) from ModpackBuilderSmokeTest
+  Modpack Harmonizer 0.1.3 (nine78.modpackharmonizer) from 9_7_8-Modpack_Harmonizer 0.1.3
+  MoneyForKills 1.4.4 (Jack.MoneyForKills) from Plotection-MoneyForKills 1.4.4
+  Monster Plushies 1.2.9 (scin.monsterplushies) from Scintesto-Monster_Plushies 1.2.9
+  More Ship Upgrades 3.14.3 (com.malco.lethalcompany.moreshipupgrades) from malco-Lategame_Upgrades 3.14.3
+  More Suits 1.5.4 (x753.More_Suits) from x753-More_Suits 1.5.4
+  MoreBlood 1.0.2 (FlipMods.MoreBlood) from FlipMods-MoreBlood 1.0.3
+  MoreCompany 1.14.0 (me.swipez.melonloader.morecompany) from notnotnotswipez-MoreCompany 1.14.0
+  MoreHead 1.2.5 (Mhz.MoreHead) from Mhz-MoreHead 1.2.6
+  NameplateTweaks 1.0.6 (taffyko.NameplateTweaks) from taffyko-NameplateTweaks 1.0.7
+  Needy Cats 1.2.5 (Jordo.NeedyCats) from Jordo-NeedyCats 1.2.5
+  NiceChat 1.2.7 (taffyko.NiceChat) from taffyko-NiceChat 1.2.7
+  Night Sky Plugin 1.0.0 (NightSkyPlugin) from sfDesat-Aquatis 2.2.8
+  PathfindingLib 2.4.2 (Zaggy1024.PathfindingLib) from Zaggy1024-PathfindingLib 2.4.2
+  Pegasus in a Jar 0.1.3 (nine78.pegasusinajar) from 9_7_8-PegasusInAJar 0.1.3
+  Progressive Deadline 2.0.0 (LethalOrg.ProgressiveDeadline) from LethalOrg-ProgressiveDeadline 2.0.0
+  Quick Drop 1.0.0.0 (Nases.QuickDrop) from Nases-Quick_Drop 1.0.1
+  QuickQuitToMenu 1.0.1 (Taffyko.LethalCompany.QuickQuitToMenu) from taffyko-QuickQuitToMenu 1.0.1
+  ReservedFlashlightSlot 2.0.10 (FlipMods.ReservedFlashlightSlot) from FlipMods-ReservedFlashlightSlot 2.0.10
+  ReservedItemSlotCore 2.0.55 (FlipMods.ReservedItemSlotCore) from FlipMods-ReservedItemSlotCore 2.0.55
+  ReservedKeySlot 2.0.0 (Rogue.ReservedKeySlot) from RogueCodes-ReservedKeySlot 2.0.0
+  ReservedUtilitySlot 1.0.7 (FlipMods.ReservedUtilitySlot) from FlipMods-ReservedUtilitySlot 1.0.7
+  ReservedWalkieSlot 2.0.7 (FlipMods.ReservedWalkieSlot) from FlipMods-ReservedWalkieSlot 2.0.7
+  ReservedWeaponSlot 1.1.5 (FlipMods.ReservedWeaponSlot) from FlipMods-ReservedWeaponSlot 1.1.5
+  RollerEnemy 1.0.0 (RollerEnemy) from enmaai0737-RollerEnemy 1.0.6
+  RouteRandomRedexed 1.6.2 (Index154.RouteRandomRedexed) from Index154-RouteRandomRedexed 1.7.0
+  Rubber Chicken 1.0.3 (MoonJuice.RubberChicken) from MoonJuice-RubberChicken 1.0.3
+  ScanFix 1.0.3 (ScanFix) from Nebulaetrix-ScanFix 1.0.3
+  ScannableTools 1.1.4 (TestAccount666.ScannableTools) from TestAccount666-ScannableTools 1.1.4
+  Scavenger Plushie 1.0.4 (scin.scavengerPlush) from Scintesto-Scavenger_Plushie 1.0.9
+  ScrapCalculator 1.1.0 (ScrapCalculator) from granny-ScrapCalculator 1.1.0
+  Sell Bodies 1.14.1 (Entity378.sellbodies) from Entity378-SellBodiesFixed 1.14.1
+  Sell Tracker 1.2.1 (NutNutty.SellTracker) from NutNutty-SellTracker 1.2.1
+  Ship Painter 0.1.0 (nine78.shippainter) from 9_7_8-ShipPainter 0.1.0
+  SkullEnemy 81.0.0 (SkullEnemy) from 9_7_8-SkullEnemy_v81_Fork 81.0.0
+  Starlancer AI Fix 3.13.2 (AudioKnight.StarlancerAIFix) from AudioKnight-StarlancerAIFix 3.13.2
+  StopBeesOpeningDoors 1.1.0 (StopBeesOpeningDoors) from necrowing-StopBeesOpeningDoors 1.1.0
+  Suit Saver 1.2.1 (Hexnet.lethalcompany.suitsaver) from Hexnet111-SuitSaver 1.2.1
+  Suit Tailor 0.3.2 (nine78.suittailor) from 9_7_8-SuitTailor 0.3.2
+  Terminal Api 1.5.6 (atomic.terminalapi) from NotAtomicBomb-TerminalApi 1.5.6
+  TerminalConflictFix 1.2.2 (SylviBlossom.TerminalConflictFix) from SylviBlossom-TerminalConflictFix 1.2.2
+  ToggleMute 1.3.1 (quackandcheese.togglemute) from quackandcheese-ToggleMute 1.3.1
+  Toilet Paper Normalizer 1.0.0 (giosuel.tpnormalizer) from giosuel-ToiletPaperNormalizer 1.0.0
+  TooManySuits 2.0.4 (TooManySuits) from Verity-TooManySuits 2.0.4
+  TransmitPunctuation 1.0.3 (TransmitPunctuation) from Unyucord-TransmitPunctuation 1.0.3
+  Vile Vending Machine v81 Fork 81.0.0 (LethalCompanyVileVendingMachine) from 9_7_8-VileVendingMachine_v81_Fork 81.0.0
+  VoodooEnemy 2.1.0 (VoodooEnemy) from Cantan-VoodooEnemy 2.1.0
+  WesleyMoonScripts 1.1.7 (JacobG5.WesleyMoonScripts) from JacobG5-JLL 1.10.1
+  Wheelbarrow 1.0.3 (com.github.WhiteSpike.Wheelbarrow) from WhiteSpike-Wheelbarrow 1.0.3
+  Yippee tbh mod 1.2.4 (sunnobunno.YippeeMod) from sunnobunno-YippeeMod 1.2.4
+  YippeeScrap 1.0.7 (ainavt.lc.yippee) from AinaVT-YippeeScrap 1.0.7

@@ -1,0 +1,11 @@
+DONE
+0 exceptions, 0 errors
+
+   16.0 s  OK   reached the main menu
+   59.0 s  OK   new save, in the ship
+  101.6 s  OK   landed on 41 Experimentation (interior built: True)
+  124.6 s  OK   died
+  156.8 s  OK   ship took off, back in orbit
+  176.8 s  OK   alive again in orbit
+
+--- errors and exceptions ---

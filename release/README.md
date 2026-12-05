@@ -12,6 +12,7 @@ Install it, play, and open `BepInEx/BlameFinder-report.txt`. It works on its own
 - **Broken mods found before they crash.** At startup, on a background thread, it checks every mod for methods this game version doesn't have any more. That's the cause of most *"MissingMethodException: Method not found"* errors after a game update, which usually come with **no stack trace at all**, so nothing else can tell you which mod it was. Blame Finder names it, and the method. It checks the code the game really loaded, so a mod that a patch fixes as it loads isn't wrongly listed.
 - **The mod that left the mess, not just the one that tripped over it.** Sometimes mod A registers something broken (say, a terminal page with no text) and mod B crashes on it later. The error only names B. Blame Finder checks the terminal, the item list and the moons' enemy and scrap lists for that kind of bad data and names A where it can.
 - **Every mod patching the method that failed.** When the error is inside game code that other mods have patched, it lists them (prefix, postfix, transpiler).
+- **Why does my game take so long to start, and what's eating my RAM?** The report shows how long each stage of the launch took, the plugins that were slowest to start, the longest pauses, and roughly how much memory each mod's textures, models and sounds added. Cut the right mod instead of guessing.
 - **A report you can paste into a bug report.** `BepInEx/BlameFinder-report.txt`: every distinct error with how often it happened, when (main menu, in orbit, landing, on the moon, ship leaving, quitting), the likely mod and the reason, the first lines of its stack, the missing methods, the bad data and your plugin list. Give it to the mod's author, or to whoever helps you fix your modpack.
 
 ## What it doesn't do
@@ -20,7 +21,8 @@ Install it, play, and open `BepInEx/BlameFinder-report.txt`. It works on its own
 - **It doesn't fix errors.** It tells you where to look.
 - **"Most likely" is a best guess.** It's the first mod code in the stack trace, and the report always says why it picked that mod. A library (LethalLib, DawnLib...) is sometimes named when the real mistake is in the mod that called it: read the "also in the stack" and "note" lines.
 - No on-screen window yet: it's the log and the report file.
-- It changes nothing in the game. Its only patch reads the game's version number as the game starts, before other mods change it.
+- It changes nothing in the game. Its patches only read: the game's version number as the game starts, and how long Unity takes to load each mod's asset files.
+- The memory per mod is an estimate (the game does other things at the same moment), and memory used by a mod's code isn't counted.
 
 ## Settings
 
@@ -31,6 +33,7 @@ All on by default; change them in `BepInEx/config/nine78.blamefinder.cfg` or in-
 | Blame errors | on | Name the likely mod for each error |
 | Missing method scan | on | The startup check for methods this game version doesn't have |
 | Bad data checks | on | The terminal, item and moon checks |
+| Launch time and memory | on | Time the launch and estimate each mod's memory |
 | Log lines | on | One warning line per distinct error |
 | Report file | on | Write `BepInEx/BlameFinder-report.txt` |
 | Stack lines | 8 | Stack trace lines per error in the report |

@@ -2,12 +2,13 @@
 
 A BepInEx plugin for Lethal Company v81 that names the mod most likely behind each error in the log. It adds one
 Warning line per distinct error and writes `BepInEx/BlameFinder-report.txt`. **It never hides, filters or changes
-another line of the log. Its only patch is a read-only prefix that notes the game's version.** This page is for developers and modders; players want the
+another line of the log. Its patches only read: one notes the game's version, the others time Unity's asset bundle loads.** It also
+times the launch and estimates each mod's memory (0.2.0). This page is for developers and modders; players want the
 store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.blamefinder`, version 0.1.1. Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.2.0. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 
@@ -116,7 +117,31 @@ by reflection so there's no dependency. Each entry has a `modName` (the assembly
 `UnityEngine.Object` in an entry (item, terminal nodes, enemy type) and every item, enemy and unlockable name maps
 back to it. Each problem is logged once (Warning) and listed in the report.
 
-### 5. Settings
+### 5. Launch time and memory (`BlameFinder.Preloader`: `Launch.cs`, `Bundles.cs`; plugin side `LaunchLink.cs`), 0.2.0
+A preloader patcher, so it starts before any plugin loads. Its `TargetDLLs` is empty: it changes no assembly.
+- **Stages.** Times are seconds since the game process started (`Process.StartTime`); memory is Windows' commit
+  (private bytes, `GetProcessMemoryInfo`, the same number as our moon-memory probe). Marks: Blame Finder's preloader
+  started, preloader done (`Finish`), "Chainloader ready", "Chainloader startup complete" (plugins loaded), main menu
+  and first time in the ship (from the plugin's `activeSceneChanged`). Highest commit up to the menu and so far come from
+  Windows' own peak counter, so nothing has to sample.
+- **Plugins.** A BepInEx `ILogListener`: the time from each `Loading [Name version]` line to the next (or to "Chainloader
+  startup complete") is that plugin's Awake, including its Harmony patching. Mapped to its package folder from
+  `Chainloader.PluginInfos` (`Location`).
+- **Log pauses.** Every gap of 0.25 s or more between two log lines before the main menu; the report lists the ten
+  longest with the line before and after. This catches slow preloaders (HookGenPatcher building MMHOOK files, for
+  example) and slow work after a plugin's Awake.
+- **Asset bundles per mod.** Read-only Harmony prefixes/finalizers (patched at "Chainloader ready", once Unity is up) on
+  `AssetBundle`'s public static `LoadFromFile`, `LoadFromMemory`, `LoadFromStream` and their `Async` versions, and the
+  instance methods `LoadAsset(string, Type)`, `LoadAllAssets(Type)` and `LoadAssetWithSubAssets(string, Type)`.
+  Owner: the plugin folder the bundle file is in; for memory/stream loads and files elsewhere (a cache), the first mod
+  assembly in the calling stack. Sync loads get their time and the commit change; background (async) loads overlap, so
+  only their count, file size and finish time are kept. Assets loaded from a bundle are charged to the bundle's owner.
+  Nested calls (a mod's own prefix that loads another bundle) are counted once. The memory numbers are approximate:
+  other threads allocate at the same time, and memory used by code isn't measured.
+- **Report.** A LAUNCH TIME AND MEMORY section, and one Info line at the main menu. Blame Finder's own measuring time is
+  reported too. A second copy of Blame Finder (two packages installed) only measures once.
+
+### 6. Settings
 BepInEx config `BepInEx/config/nine78.blamefinder.cfg`, also shown in LethalConfig when it's installed (soft
 dependency, `LethalConfigSupport.cs`, every setting with its description). All on by default.
 
@@ -125,6 +150,7 @@ dependency, `LethalConfigSupport.cs`, every setting with its description). All o
 | Parts | Blame errors | true | restart |
 | Parts | Missing method scan | true | restart |
 | Parts | Bad data checks | true | restart |
+| Parts | Launch time and memory | true | restart (the preloader reads the config file itself) |
 | Report | Log lines | true | live |
 | Report | Report file | true | live |
 | Report | Stack lines | 8 (1 to 40) | live |
@@ -135,6 +161,8 @@ No on-screen UI in this version.
 | Method | Kind | Why |
 |---|---|---|
 | `GameNetworkManager.Awake` | Prefix, `Priority.First`, read only (`GameVersion.cs`, 0.1.1) | Notes `gameVersionNum` before other mods' patches change it. Some mods change it to keep modded lobbies apart (MoreCompany 1.14.0 adds 9950 in an `Awake` postfix, so v81 reads as 10031), and the report header used to show that number as the game version. The header now says `v81`, plus `mods changed the lobby version number to 10031` when it differs. Our own patch is left out of the "mods patching this method" lists. |
+| `AssetBundle.LoadFromFile`, `LoadFromMemory`, `LoadFromStream` (every public overload) and their `...Async` versions | Prefix `Priority.First` + finalizer `Priority.Last`, read only (`Bundles.cs`, 0.2.0) | Times each bundle load and notes the game's commit before and after, charged to the mod that owns the bundle. Never changes arguments, results or exceptions (the finalizer returns the exception it got). |
+| `AssetBundle.LoadAsset(string, Type)`, `LoadAllAssets(Type)`, `LoadAssetWithSubAssets(string, Type)` | Same (`Bundles.cs`, 0.2.0) | The same for assets loaded out of a bundle (that's when an LZ4 bundle's data is read). |
 
 Apart from that it reads `StartOfRound`, `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
 Unity's log callback, `SceneManager.sceneLoaded`/`activeSceneChanged` and `Application.quitting`.

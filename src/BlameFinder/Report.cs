@@ -78,6 +78,10 @@ namespace BlameFinderMod
             foreach (var p in problems) s.AppendLine($"  {p.Line()} (found {p.FirstPhase})");
             s.AppendLine();
 
+            s.AppendLine("LAUNCH TIME AND MEMORY");
+            s.Append(LaunchLink.Section());
+            s.AppendLine();
+
             s.AppendLine("ERRORS BY MOD");
             int n = 0, lines = Plugin.StackLines;
             foreach (var g in groups)

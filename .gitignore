@@ -9,3 +9,4 @@ src/**/bin/
 src/**/obj/
 **/__pycache__/
 release/*.zip
+src/out/

@@ -11,6 +11,9 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"; C="$REPO/.."
 ROOT="$(cygpath -u "$APPDATA")/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles"; P="MB-BlameFinder"; DL="$(cygpath -u "$TEMP")/bf-dl"
 running() { tasklist //FI "IMAGENAME eq Lethal Company.exe" //NH | grep -qi "lethal company"; }
 if running; then echo "Lethal Company is already running: not starting."; exit 2; fi
+# Her settings and saves are shared by every profile: snapshot them now, put them back when this script exits (guard.sh, 2026-12-07).
+GUARD="$(dirname "$0")/../../modpack-builder/tools/smoketest/guard.sh"
+if [ -f "$GUARD" ]; then . "$GUARD"; guard_begin || exit 4; else echo "WARNING: $GUARD not found, so her settings file is NOT protected"; fi
 rm -rf "$ROOT/$P"; mkdir -p "$DL"
 python -I "$C/lethal-company/tools/build_profile.py" "$P" "$LIST" "$DL" > "$DL.build.txt" 2>&1; grep -E "^(DONE|FAIL)" "$DL.build.txt"
 if [ "$MODE" != "noef" ]; then

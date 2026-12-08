@@ -1,0 +1,495 @@
+- manifestVersion: 1
+  name: "BepInEx-BepInExPack"
+  authorName: "BepInEx"
+  websiteUrl: "https://github.com/BepInEx/BepInEx"
+  displayName: "BepInExPack"
+  description: "BepInEx pack for Mono Unity games. Preconfigured and ready to use."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1795804014609
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 5
+    minor: 4
+    patch: 2305
+  enabled: true
+- manifestVersion: 1
+  name: "notnotnotswipez-MoreCompany"
+  authorName: "notnotnotswipez"
+  websiteUrl: "https://github.com/notnotnotswipez/MoreCompany"
+  displayName: "MoreCompany"
+  description: "A stable lobby player count expansion mod. With cosmetics!"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711153141
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 14
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-HookGenPatcher"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/harbingerofme/Bepinex.Monomod.HookGenPatcher"
+  displayName: "HookGenPatcher"
+  description: "Generates MonoMod.RuntimeDetour.HookGen's MMHOOK file during the BepInEx preloader phase."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711153882
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 0
+    patch: 5
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour"
+  description: "Easy and convenient .NET detouring library, powered by MonoMod.RuntimeDetour."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711154578
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "MonoDetour-MonoDetour_BepInEx_5"
+  authorName: "MonoDetour"
+  websiteUrl: "https://github.com/MonoDetour/MonoDetour"
+  displayName: "MonoDetour_BepInEx_5"
+  description: "HarmonyX interop & BepInEx 5 logger integration for MonoDetour. Initializes MonoDetour early as a side effect."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711155248
+  loaders: []
+  dependencies:
+    - "MonoDetour-MonoDetour-0.7.1900"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 1900
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-LethalLib"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/EvaisaDev/LethalLib"
+  displayName: "LethalLib"
+  description: "Personal modding tools for Lethal Company"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711155904
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-HookGenPatcher-0.0.5"
+    - "MonoDetour-MonoDetour_BepInEx_5-0.6.3"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 2
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "FlipMods-ReservedItemSlotCore"
+  authorName: "FlipMods"
+  websiteUrl: "https://github.com/cmooref17/ReservedItemSlotMods"
+  displayName: "ReservedItemSlotCore"
+  description: "The core mod for all ReservedItemSlot mods. Adds functionality for all ReservedItemSlot mods and adds API functions! LCVR Compatible"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711156563
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 55
+  enabled: true
+- manifestVersion: 1
+  name: "Rune580-LethalCompany_InputUtils"
+  authorName: "Rune580"
+  websiteUrl: "https://github.com/Rune580/LethalCompanyInputUtils"
+  displayName: "LethalCompany_InputUtils"
+  description: "API/Library for creating Unity InputActions with in-game re-binding support. Provides an alternative UI that allows for supporting mods to have in-game re-bindable keybinds."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711157235
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2305"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 0
+    minor: 7
+    patch: 14
+  enabled: true
+- manifestVersion: 1
+  name: "x753-More_Suits"
+  authorName: "x753"
+  websiteUrl: "https://github.com/x753/Lethal-Company-More-Suits"
+  displayName: "More_Suits"
+  description: "Adds more suits to choose from, and can be used as a library to load your own suits!"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711158140
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 5
+    patch: 4
+  enabled: true
+- manifestVersion: 1
+  name: "FlipMods-ReservedFlashlightSlot"
+  authorName: "FlipMods"
+  websiteUrl: "https://github.com/cmooref17/ReservedItemSlotMods"
+  displayName: "ReservedFlashlightSlot"
+  description: "Gives a dedicated Flashlight slot on the right side of your screen that can optionally be purchased! Can be toggled with [F] to activate the Flashlight at anytime."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711158763
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "FlipMods-ReservedItemSlotCore-2.0.41"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 10
+  enabled: true
+- manifestVersion: 1
+  name: "Evaisa-FixPluginTypesSerialization"
+  authorName: "Evaisa"
+  websiteUrl: "https://github.com/xiaoxiao921/FixPluginTypesSerialization"
+  displayName: "FixPluginTypesSerialization"
+  description: "Fix custom Serializable structs and such not properly getting deserialized by Unity."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711159425
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 4
+  enabled: true
+- manifestVersion: 1
+  name: "IAmBatby-LethalLevelLoader"
+  authorName: "IAmBatby"
+  websiteUrl: "https://github.com/pacoito123/LC_LethalLevelLoader"
+  displayName: "LethalLevelLoader"
+  description: "A Custom API to support the manual and dynamic integration of all forms of custom content in Lethal Company. (v81 Compatible)"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711160111
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2305"
+    - "Evaisa-FixPluginTypesSerialization-1.1.4"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 7
+    patch: 13
+  enabled: true
+- manifestVersion: 1
+  name: "Sigurd-CSync"
+  authorName: "Sigurd"
+  websiteUrl: "https://github.com/lc-sigurd/CSync"
+  displayName: "CSync"
+  description: "Configuration file syncing library for BepInEx."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711160765
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-FixPluginTypesSerialization-1.1.1"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 5
+    minor: 0
+    patch: 1
+  enabled: true
+- manifestVersion: 1
+  name: "WhiteSpike-Interactive_Terminal_API"
+  authorName: "WhiteSpike"
+  websiteUrl: "https://github.com/WhiteSpike/InteractiveTerminalAPI"
+  displayName: "Interactive_Terminal_API"
+  description: "API focused on making interactable UI in the terminal"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711161394
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Rune580-LethalCompany_InputUtils-0.7.3"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 3
+    patch: 3
+  enabled: true
+- manifestVersion: 1
+  name: "malco-Lategame_Upgrades"
+  authorName: "malco"
+  websiteUrl: "https://github.com/Malcolm-Q/LC-LateGameUpgrades"
+  displayName: "Lategame_Upgrades"
+  description: "Mod focused on providing many upgrades which are purchaseable from the terminal through an interactive application. Most if not all of the available upgrades are configurable to allow customized experiences to everyone's liking."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711162435
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-LethalLib-1.2.0"
+    - "Evaisa-HookGenPatcher-0.0.5"
+    - "Sigurd-CSync-5.0.1"
+    - "Rune580-LethalCompany_InputUtils-0.7.7"
+    - "WhiteSpike-Interactive_Terminal_API-1.3.0"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 3
+    minor: 14
+    patch: 3
+  enabled: true
+- manifestVersion: 1
+  name: "AinaVT-LethalConfig"
+  authorName: "AinaVT"
+  websiteUrl: "https://github.com/AinaVT/LethalConfig"
+  displayName: "LethalConfig"
+  description: "Provides an in-game config menu for players to edit their configs, and an API for other mods to use and customize their entries."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711163093
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 4
+    patch: 6
+  enabled: true
+- manifestVersion: 1
+  name: "Verity-TooManySuits"
+  authorName: "Verity"
+  websiteUrl: "https://github.com/VerityIncorporated/TooManySuits"
+  displayName: "TooManySuits"
+  description: "More Suits Addon that adds pages to the suit rack."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711163738
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "x753-More_Suits-1.5.2"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 4
+  enabled: true
+- manifestVersion: 1
+  name: "Lordfirespeed-OdinSerializer"
+  authorName: "Lordfirespeed"
+  websiteUrl: "https://github.com/lordfirespeed/odinserializerthunderstore"
+  displayName: "OdinSerializer"
+  description: "Fast, robust, powerful and extendible .NET serializer built for Unity"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711164439
+  loaders: []
+  dependencies: []
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2024
+    minor: 2
+    patch: 2700
+  enabled: true
+- manifestVersion: 1
+  name: "xilophor-StaticNetcodeLib"
+  authorName: "xilophor"
+  websiteUrl: "https://github.com/Xilophor/StaticNetcodeLib"
+  displayName: "StaticNetcodeLib"
+  description: "A library/patcher for NGO in a static context."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711165077
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Lordfirespeed-OdinSerializer-2024.2.2700"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 2
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "EliteMasterEric-Coroner"
+  authorName: "EliteMasterEric"
+  websiteUrl: "https://github.com/EliteMasterEric/Coroner"
+  displayName: "Coroner"
+  description: "Add Cause of Death to the performance report, now with a Mod API!"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711165751
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "xilophor-StaticNetcodeLib-1.2.0"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 4
+    patch: 2
+  enabled: true
+- manifestVersion: 1
+  name: "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher"
+  authorName: "DiFFoZ"
+  websiteUrl: "https://github.com/DiFFoZ/BepInExFasterLoadAssetBundles"
+  displayName: "BepInEx_Faster_Load_AssetBundles_Patcher"
+  description: "Makes start up loading time faster"
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711166389
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 2
+    patch: 0
+  enabled: true
+- manifestVersion: 1
+  name: "LethalCompanyModding-ShipInventoryUpdated"
+  authorName: "LethalCompanyModding"
+  websiteUrl: "https://github.com/LethalCompanyModding/ShipInventoryCommunity"
+  displayName: "ShipInventoryUpdated"
+  description: "Adds an inventory to the ship, allowing it to store items and retrieve them."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711167064
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2100"
+    - "Evaisa-LethalLib-1.1.1"
+    - "WhiteSpike-Interactive_Terminal_API-1.3.0"
+    - "Sigurd-CSync-5.0.1"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 2
+    minor: 0
+    patch: 10
+  enabled: true
+- manifestVersion: 1
+  name: "baconya-BaconMemory"
+  authorName: "baconya"
+  websiteUrl: ""
+  displayName: "BaconMemory"
+  description: "Less RAM, same game: about 1.7 GB less in a round of a 100+ mod pack. Long sounds stay compressed or stream, short ones load on first play, the game's own are freed until they play, and shaders stay mostly packed. Mod files untouched."
+  gameVersion: "0"
+  networkMode: "both"
+  packageType: "other"
+  installMode: "managed"
+  installedAtTime: 1796711167730
+  loaders: []
+  dependencies:
+    - "BepInEx-BepInExPack-5.4.2305"
+  incompatibilities: []
+  optionalDependencies: []
+  versionNumber:
+    major: 1
+    minor: 1
+    patch: 0
+  enabled: true

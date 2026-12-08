@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- **New: landing times.** Why does landing take so long? The report has a new LANDINGS section for the last five landings: how long each step took (lever pulled, moon loaded, every player loaded, dungeon generated, navmesh, level ready, the ship's door sequence, landed), the game's memory at each step, the longest freezes on the way with the last log line before each (often the mod doing the slow work), and the mods that patch each step. One summary line goes to the log per landing. Read-only; turn it off with Parts > Landing times.
+
 ## 0.2.1
 - **Fixed: errors from mods that load before Blame Finder were missed.** BepInEx starts plugins in alphabetical order of their ID, so most mods start first, and an error while they started (for example a bundle Unity can't load) never reached Blame Finder. The new preloader now listens from the very start and hands those errors over, with the code that logged them.
 - **Fixed: false "missing type" report for Mirage.** A type a mod's DLL only lists but never uses (Mirage lists FSharp.Core's `LowPlusPriority`, which MirageCore's FSharp.Core doesn't have) can't fail, so it is no longer reported as a problem; it's mentioned in one Info line instead.

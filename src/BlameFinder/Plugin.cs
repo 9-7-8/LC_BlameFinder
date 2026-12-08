@@ -19,7 +19,7 @@ namespace BlameFinderMod
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.1";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.2";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;
@@ -36,6 +36,7 @@ namespace BlameFinderMod
             ScanOn = Config.Bind("Parts", "Missing method scan", true, "At startup, on a background thread, check every mod DLL for methods, fields and types this game version (or the installed version of another mod) doesn't have. These cause \"MissingMethodException: Method not found\" errors that often have no stack trace. Restart the game after changing it.").Value;
             DataOn = Config.Bind("Parts", "Bad data checks", true, "When a scene loads, check the terminal's keywords and pages, the item list and the moons' enemy and scrap lists for empty entries that crash other mods, and name the mod that added them where possible (LethalLib's records). Restart the game after changing it.").Value;
             Config.Bind("Parts", "Launch time and memory", true, "Time the launch (each stage, and each plugin's start-up) and measure how much memory each mod's asset bundles add, for the report's LAUNCH TIME AND MEMORY section. Uses read-only patches on Unity's asset bundle loading. Restart the game after changing it.");
+            var landingOn = Config.Bind("Parts", "Landing times", true, "Time each landing step by step (lever, moon scene, dungeon, navmesh, level ready, doors, landed) and note the longest freezes on the way, for the report's LANDINGS section and one Info line per landing. Read-only patches on the game's landing methods. Restart the game after changing it.").Value;
             logLines = Config.Bind("Report", "Log lines", true, "Add one Warning line to the log for each distinct error (repeats are counted, not logged again), each missing method and each piece of bad data. Takes effect straight away.");
             report = Config.Bind("Report", "Report file", true, "Write BepInEx/BlameFinder-report.txt: every distinct error with its count, the likely mod, the reason, and the first lines of its stack. Plain text to paste into a bug report. Takes effect straight away.");
             stackLines = Config.Bind("Report", "Stack lines", 8, new ConfigDescription("How many stack trace lines the report shows for each error. Takes effect straight away.", new AcceptableValueRange<int>(1, 40)));
@@ -48,6 +49,7 @@ namespace BlameFinderMod
                 LaunchLink.TakeEarly();
             }
             GameVersion.Watch(new HarmonyLib.Harmony(Guid));
+            if (landingOn) try { Landing.Start(new HarmonyLib.Harmony(Guid + ".landing")); } catch (Exception e) { Internal("landing timer", e); }
             var go = new GameObject("BlameFinder");
             DontDestroyOnLoad(go);
             go.hideFlags = HideFlags.HideAndDontSave;
@@ -117,6 +119,7 @@ namespace BlameFinderMod
         void Update()
         {
             try { UpdatePhase(); } catch { }
+            try { Landing.Frame(); } catch { }
             if (Report.GameVersion == null) try { Report.GameVersion = GameVersion.Text(); } catch { }
             try { Errors.Process(50); } catch (Exception e) { Plugin.Internal("error handling", e); }
             if (Plugin.ScanOn && MissingScan.Done && !scanLogged) { scanLogged = true; LogScan(); }

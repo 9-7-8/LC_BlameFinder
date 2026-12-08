@@ -2,13 +2,13 @@
 
 A BepInEx plugin for Lethal Company v81 that names the mod most likely behind each error in the log. It adds one
 Warning line per distinct error and writes `BepInEx/BlameFinder-report.txt`. **It never hides, filters or changes
-another line of the log. Its patches only read: one notes the game's version, the others time Unity's asset bundle loads.** It also
-times the launch and estimates each mod's memory (0.2.0). This page is for developers and modders; players want the
+another line of the log. Its patches only read: one notes the game's version, the others time Unity's asset bundle loads and the steps of a landing.** It also
+times the launch and estimates each mod's memory (0.2.0), and times each landing step by step (0.2.2). This page is for developers and modders; players want the
 store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.blamefinder`, version 0.2.1. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.2.2. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 
@@ -84,7 +84,7 @@ while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShip
 `BepInEx/BlameFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
 (`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). Sections: header (game
 version, plugin count, phase now), summary per mod sorted by count, missing
-methods, bad data, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
+methods, bad data, launch time and memory, landings, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
 stack lines), and the plugin list with packages.
 
 ### 3. Missing method scan (`MissingScan.cs`)
@@ -158,7 +158,30 @@ A preloader patcher, so it starts before any plugin loads. Its `TargetDLLs` is e
 - **Report.** A LAUNCH TIME AND MEMORY section, and one Info line at the main menu. Blame Finder's own measuring time is
   reported too. A second copy of Blame Finder (two packages installed) only measures once.
 
-### 6. Settings
+### 6. Landing times (`Landing.cs`), 0.2.2
+The question behind it: "why does landing on moons take so long?" The BepInEx log has no timestamps, so a landing couldn't be
+measured from it. This part notes the time (a `Stopwatch`) and the game's commit (Windows' private bytes, `GetProcessMemoryInfo`) at each step of a landing:
+- `StartOfRound.StartGame` (host, in orbit only): lever pulled. Starts a new landing record.
+- `SceneManager.sceneLoaded` for `currentLevel.sceneName`: moon scene loaded.
+- `RoundManager.LoadNewLevel` (host): every player loaded the moon (the game waits for all of them, then 0.5 s).
+- `RoundManager.GenerateNewFloor`: dungeon generation started; `FinishGeneratingLevel` (prefix): dungeon generated.
+- `RoundManager.BakeDunGenNavMesh` prefix and postfix: the navmesh bake.
+- `FinishGeneratingLevel` postfix: dungeon set up (cave lights, weather, outside hazards; other mods' postfixes on it included).
+- `RoundManager.FinishGeneratingNewLevelClientRpc`: level ready (the host has spawned scrap, props and hazards).
+- The game's `StartOfRound.StartedLandingShip` event (1 s into the door sequence): doors opening. From here the game
+  waits 20 s on purpose (0.2 + 0.05 + 0.8 + 5 + 10 + 4 s of `WaitForSeconds`: door animation, planet card, clock).
+  A postfix on `openingDoorsSequence` itself never ran in the first test: the iterator method is tiny, and Mono inlines
+  it into `FinishGeneratingNewLevelClientRpc`, which starts it. So the event is used instead.
+- `StartOfRound.OnShipLandedMiscEvents`: landed (the lever works again). Ends the record.
+
+Each frame of a landing longer than 0.25 s is kept as a freeze, with the step it came after and the last log line
+before it (any level, from a BepInEx log listener that only reads during a landing); the 12 longest stay. The report's
+LANDINGS section shows the last five landings (step gaps, time since the lever, memory in GB, freezes) and the mods
+whose Harmony patches run inside each step (Harmony's patch records, as for errors). One Info line per landing.
+A ClientRpc runs twice on the host (send, then execute): each step is noted once per landing. A guest's record starts
+at "moon scene loaded". Nothing is sent over the network.
+
+### 7. Settings
 BepInEx config `BepInEx/config/nine78.blamefinder.cfg`, also shown in LethalConfig when it's installed (soft
 dependency, `LethalConfigSupport.cs`, every setting with its description). All on by default.
 
@@ -168,6 +191,7 @@ dependency, `LethalConfigSupport.cs`, every setting with its description). All o
 | Parts | Missing method scan | true | restart |
 | Parts | Bad data checks | true | restart |
 | Parts | Launch time and memory | true | restart (the preloader reads the config file itself) |
+| Parts | Landing times | true | restart |
 | Report | Log lines | true | live |
 | Report | Report file | true | live |
 | Report | Stack lines | 8 (1 to 40) | live |
@@ -181,7 +205,10 @@ No on-screen UI in this version.
 | `AssetBundle.LoadFromFile`, `LoadFromMemory`, `LoadFromStream` (every public overload) and their `...Async` versions | Prefix `Priority.First` + finalizer `Priority.Last`, read only (`Bundles.cs`, 0.2.0) | Times each bundle load and notes the game's commit before and after, charged to the mod that owns the bundle. Never changes arguments, results or exceptions (the finalizer returns the exception it got). |
 | `AssetBundle.LoadAsset(string, Type)`, `LoadAllAssets(Type)`, `LoadAssetWithSubAssets(string, Type)` | Same (`Bundles.cs`, 0.2.0) | The same for assets loaded out of a bundle (that's when an LZ4 bundle's data is read). |
 
-Apart from that it reads `StartOfRound`, `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
+| `StartOfRound.StartGame`, `OnShipLandedMiscEvents`; `RoundManager.LoadNewLevel`, `GenerateNewFloor`, `FinishGeneratingLevel`, `FinishGeneratingNewLevelClientRpc` | Prefix `Priority.First`, read only (`Landing.cs`, 0.2.2; Harmony ID `nine78.blamefinder.landing`) | Notes the time and memory of that landing step. Never changes arguments or skips the method. |
+| `RoundManager.BakeDunGenNavMesh`, `FinishGeneratingLevel` | Postfix `Priority.Last`, read only (`Landing.cs`, 0.2.2) | The same, after the method (navmesh baked, dungeon set up). |
+
+Apart from that it reads `StartOfRound` (and listens to its `StartedLandingShip` event), `Terminal`, `GameNetworkManager` and Harmony's patch records, and subscribes to
 Unity's log callback, `SceneManager.sceneLoaded`/`activeSceneChanged` and `Application.quitting`.
 
 ## Building

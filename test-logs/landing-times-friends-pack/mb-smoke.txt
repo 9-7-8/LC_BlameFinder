@@ -1,0 +1,46 @@
+DONE
+1 exceptions, 13 errors
+1 error(s) logged before the smoke test loaded (read from LogOutput.log)
+
+   23.1 s  OK   reached the main menu
+   74.3 s  OK   new save, in the ship
+  122.9 s  OK   landed on 41 Experimentation (interior built: True, ?); commit 0 MB
+  177.2 s  OK   took off from 41 Experimentation, back in orbit; commit 0 MB
+  210.5 s  OK   landed on 85 Rend (interior built: True, ?); commit 0 MB
+  264.8 s  OK   took off from 85 Rend, back in orbit; commit 0 MB
+  301.0 s  OK   landed on 8 Titan (interior built: True, ?); commit 0 MB
+  355.3 s  OK   took off from 8 Titan, back in orbit; commit 0 MB
+
+--- errors and exceptions ---
+[before the smoke test loaded] Exception: TypeLoadException: Failure has occurred while loading a type.
+    NaturalSelection.Script.Patch () (at ./Script.cs:231)
+    NaturalSelection.Script.Awake () (at ./Script.cs:124)
+    UnityEngine.GameObject:AddComponent(Type)
+    BepInEx.Bootstrap.Chainloader:DMD<BepInEx.Bootstrap.Chainloader::Start>()
+    UnityEngine.XR.Management.XRGeneralSettings:Awake()
+[main menu] Error: NetworkPrefab (SpikeRoofTrapHazard) has a duplicate GlobalObjectIdHash source entry value of: 0!
+    
+[main menu] Error: NetworkPrefab (TurretContainer) has a duplicate GlobalObjectIdHash source entry value of: 0!
+    
+[main menu] Error from Modpack Harmonizer/Tweaks: Mod clash (mineshaft-beacon): ButteryFixes replaces the cave check, so Lategame Upgrades' Stronger Beacon does nothing on Mineshaft. Installed: Buttery Fixes, More Ship Upgrades.
+    
+[main menu] Error from Modpack Harmonizer/Tweaks: 1 mod clash(es) that no setting can fix (see above). The game carries on; remove one of the mods named to fix each.
+    
+[landing on 41 Experimentation] Error: Material 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' with Shader 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' doesn't have a texture property '_SoftMask'
+    
+[landing on 85 Rend] Error from DawnLib: Parent object is null for object: PlacementCollider
+    
+[landing on 85 Rend] Error from DawnLib: Parent object is null for object: PlacementCollider
+    
+[landing on 85 Rend] Error: RuntimeNavMeshBuilder: Source mesh Cylinder.002 is skipped because it does not allow read access
+    
+[landing on 85 Rend] Error: RuntimeNavMeshBuilder: Source mesh Cylinder.002 is skipped because it does not allow read access
+    
+[landing on 85 Rend] Error: RuntimeNavMeshBuilder: Source mesh Cylinder.002 is skipped because it does not allow read access
+    
+[landing on 85 Rend] Error: RuntimeNavMeshBuilder: Source mesh Cylinder.002 is skipped because it does not allow read access
+    
+[landing on 85 Rend] Error: Material 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' with Shader 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' doesn't have a texture property '_SoftMask'
+    
+[landing on 8 Titan] Error: Material 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' with Shader 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' doesn't have a texture property '_SoftMask'
+    

@@ -1,0 +1,14 @@
+DONE
+0 exceptions, 1 errors
+0 error(s) logged before the smoke test loaded (read from LogOutput.log)
+
+   15.7 s  OK   reached the main menu
+   41.0 s  OK   new save, in the ship
+   82.4 s  OK   landed on 41 Experimentation (interior built: True)
+  105.4 s  OK   died
+  137.0 s  OK   ship took off, back in orbit
+  157.0 s  OK   alive again in orbit
+
+--- errors and exceptions ---
+[loading] Error from LethalLevelLoader: Could not match 'globalTimeSpeedMultiplier' field.
+    

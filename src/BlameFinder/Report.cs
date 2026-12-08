@@ -82,6 +82,10 @@ namespace BlameFinderMod
             s.Append(LaunchLink.Section());
             s.AppendLine();
 
+            s.AppendLine("LANDINGS (how long each landing took, step by step)");
+            s.Append(Landing.Section());
+            s.AppendLine();
+
             s.AppendLine("ERRORS BY MOD");
             int n = 0, lines = Plugin.StackLines;
             foreach (var g in groups)

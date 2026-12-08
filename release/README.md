@@ -13,6 +13,7 @@ Install it, play, and open `BepInEx/BlameFinder-report.txt`. It works on its own
 - **The mod that left the mess, not just the one that tripped over it.** Sometimes mod A registers something broken (say, a terminal page with no text) and mod B crashes on it later. The error only names B. Blame Finder checks the terminal, the item list and the moons' enemy and scrap lists for that kind of bad data and names A where it can.
 - **Every mod patching the method that failed.** When the error is inside game code that other mods have patched, it lists them (prefix, postfix, transpiler).
 - **Why does my game take so long to start, and what's eating my RAM?** The report shows how long each stage of the launch took, the plugins that were slowest to start, the longest pauses, and roughly how much memory each mod's textures, models and sounds added. Cut the right mod instead of guessing.
+- **Why does landing on a moon take so long?** Each landing is timed step by step: moon loading, dungeon generation, the navmesh, scrap and hazards, the ship's door sequence. The longest freezes are listed with the mod that was working just before, so you can see whether it's the interior, a mod, or just the game's own animation.
 - **A report you can paste into a bug report.** `BepInEx/BlameFinder-report.txt`: every distinct error with how often it happened, when (main menu, in orbit, landing, on the moon, ship leaving, quitting), the likely mod and the reason, the first lines of its stack, the missing methods, the bad data and your plugin list. Give it to the mod's author, or to whoever helps you fix your modpack.
 
 ## What it doesn't do
@@ -34,6 +35,7 @@ All on by default; change them in `BepInEx/config/nine78.blamefinder.cfg` or in-
 | Missing method scan | on | The startup check for methods this game version doesn't have |
 | Bad data checks | on | The terminal, item and moon checks |
 | Launch time and memory | on | Time the launch and estimate each mod's memory |
+| Landing times | on | Time each landing step by step and list the longest freezes |
 | Log lines | on | One warning line per distinct error |
 | Report file | on | Write `BepInEx/BlameFinder-report.txt` |
 | Stack lines | 8 | Stack trace lines per error in the report |

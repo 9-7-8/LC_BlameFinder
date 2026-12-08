@@ -8,7 +8,7 @@ store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.blamefinder`, version 0.2.0. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.2.1. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 
@@ -68,7 +68,7 @@ BepInEx `ILogListener` before any plugin loads; it keeps every Error/Fatal event
 logged it is in the stack. The plugin's `Awake` adds its own listeners, then takes the kept events over
 (`EarlyErrors.TakeOver`) and the early listener is removed. Their phase reads "starting up, before Blame Finder
 loaded". BepInEx's copy of Unity's log has no log type: one with "Stack trace:" appended is an exception, the rest
-errors. Without the preloader DLL these errors aren't seen, and the log says so. (0.2.0; found when a Sell Bodies
+errors. Without the preloader DLL these errors aren't seen, and the log says so. (0.2.1; found when a Sell Bodies
 build whose bundle Unity refused was reported as "0 errors".)
 
 **Game phase** for each first occurrence: starting up, in the main menu, in orbit, landing on X, on the moon (X),
@@ -105,7 +105,7 @@ a field, property or event type, a base type or interface, a generic constraint,
 A type that only sits in the reference table is never looked up by the runtime, so it can't fail; F# compilers list
 every auto-opened module there (Mirage 1.29.1 was built against FSharp.Core 10 and lists
 `TaskBuilderExtensions.LowPlusPriority`, which the FSharp.Core 9 in MirageCore 1.0.4 lacks, but no code uses it).
-Those are listed in one Info line instead (0.2.0). For the few
+Those are listed in one Info line instead (0.2.1). For the few
 DLLs with problems, the method bodies are read to say where each one is used. Results go to the log (Warning) and the
 report, and the time taken and the number of DLLs are logged.
 

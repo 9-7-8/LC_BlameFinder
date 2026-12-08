@@ -19,7 +19,7 @@ namespace BlameFinderMod
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.0";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.1";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;

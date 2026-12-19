@@ -157,6 +157,41 @@ namespace BlameFinderMod
             });
         }
 
+        static Dictionary<string, Assembly> namespaces;
+
+        /// <summary>The one mod assembly with types in this type's namespace (or the nearest enclosing one), else null.
+        /// Built once from every mod assembly's types (as many as load).</summary>
+        internal static Assembly ByNamespace(string typeName)
+        {
+            if (string.IsNullOrEmpty(typeName)) return null;
+            var map = namespaces;
+            if (map == null)
+            {
+                var all = new Dictionary<string, Assembly>(StringComparer.Ordinal);
+                var shared = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (KindOf(a) != CodeKind.Mod) continue;
+                    Type[] ts;
+                    try { ts = a.GetTypes(); } catch (ReflectionTypeLoadException e) { ts = e.Types; } catch { continue; }
+                    foreach (var t in ts)
+                    {
+                        var ns = t?.Namespace;
+                        if (string.IsNullOrEmpty(ns) || ns.StartsWith("System", StringComparison.Ordinal) || ns.StartsWith("Microsoft", StringComparison.Ordinal) || ns.StartsWith("UnityEngine", StringComparison.Ordinal)) continue;
+                        if (all.TryGetValue(ns, out var had)) { if (had != a) shared.Add(ns); }
+                        else all[ns] = a;
+                    }
+                }
+                foreach (var ns in shared) all.Remove(ns);
+                if (Ready) namespaces = all;
+                map = all;
+            }
+            string n = typeName.Replace('+', '.');
+            for (int d = n.LastIndexOf('.'); d > 0; d = n.LastIndexOf('.', d - 1))
+                if (map.TryGetValue(n.Substring(0, d), out var asm)) return asm;
+            return null;
+        }
+
         /// <summary>The assemblies that have a type with this full name ("Ns.Outer+Inner"); cached.</summary>
         internal static Assembly[] FindType(string fullName)
         {

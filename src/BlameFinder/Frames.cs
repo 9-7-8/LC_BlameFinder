@@ -115,6 +115,10 @@ namespace BlameFinderMod
             {
                 int d = name.LastIndexOf('.');
                 f.TypeName = d > 0 ? name.Substring(0, d) : name; f.MethodName = d > 0 ? name.Substring(d + 1) : "";
+                // 0.2.3: a type no loaded assembly would hand over by name (it failed to load, or the name is a compiler's) is
+                // matched by its namespace to the one mod that has types there; before, such a frame was skipped and a mod
+                // further down the stack got the blame
+                f.Asm = ModIndex.ByNamespace(f.TypeName);
             }
             Classify(f);
             return f;

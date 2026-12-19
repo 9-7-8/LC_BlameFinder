@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+- **Fairer blame.** A stack line whose type no loaded mod would hand over by name (it failed to load, or the name is the compiler's) is now matched to the one mod with code in that namespace; before, it was skipped and a mod further down the stack got the blame (a navmesh line blamed on LethalPerformance, though DawnLib's hook was above it).
+- The report says which frame the blame came from ("first mod code in the stack (frame N: …)"), and prints that frame even when it is below the lines shown. A mod 7 or more frames down under a hook no one could be named for gets a note that the hook's mod may be the real cause.
+
 ## 0.2.2
 - **New: landing times.** Why does landing take so long? The report has a new LANDINGS section for the last five landings: how long each step took (lever pulled, moon loaded, every player loaded, dungeon generated, navmesh, level ready, the ship's door sequence, landed), the game's memory at each step, the longest freezes on the way with the last log line before each (often the mod doing the slow work), and the mods that patch each step. One summary line goes to the log per landing. Read-only; turn it off with Parts > Landing times.
 

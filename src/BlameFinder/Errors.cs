@@ -25,6 +25,8 @@ namespace BlameFinderMod
         // filled in on the main thread
         internal bool Analysed, Logged;
         internal List<Frame> Frames = new List<Frame>();
+        /// <summary>The frame the blame came from (null if none): the report always shows it, even below the printed lines.</summary>
+        internal Frame Blamed;
         internal bool StackCaptured, WaitsForScan;
         internal string Title, Where, Reason;
         internal ModId Primary, LoggedBy;
@@ -200,7 +202,7 @@ namespace BlameFinderMod
 
         static void Blame(ErrorRecord r)
         {
-            r.Also.Clear(); r.Patchers.Clear(); r.Hooks.Clear(); r.Hints.Clear();
+            r.Also.Clear(); r.Patchers.Clear(); r.Hooks.Clear(); r.Hints.Clear(); r.Blamed = null;
             var mods = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null).Select(f => f.Mod).Distinct().ToList();
             var game = r.Frames.FirstOrDefault(f => f.Kind == CodeKind.Game || f.Target != null);
             r.Where = game == null ? null : game.Target ?? game.Where;
@@ -217,8 +219,18 @@ namespace BlameFinderMod
             else if (mods.Count > 0)
             {
                 r.Primary = mods[0];
-                r.Reason = r.StackCaptured ? "first mod code in the stack when it was logged" : "first mod code in the stack";
+                r.Blamed = r.Frames.First(f => f.Kind == CodeKind.Mod && f.Mod == mods[0]);
+                int at = r.Frames.IndexOf(r.Blamed);
+                r.Reason = (r.StackCaptured ? "first mod code in the stack when it was logged" : "first mod code in the stack") + $" (frame {at + 1}: {r.Blamed.Where})";
                 r.Also.AddRange(mods.Skip(1));
+                // 0.2.3: a mod far down the stack, under a hook or patched copy nobody could be named for, is more likely
+                // just the code that started this (a coroutine driving the game), not the cause
+                if (at >= 6)
+                {
+                    var unnamed = r.Frames.Take(at).FirstOrDefault(f => (f.IsMonoModHook || f.HookOf != null) && f.Mod == null);
+                    if (unnamed != null)
+                        r.Hints.Add($"{r.Blamed.Mod?.Short ?? "that mod"} is {at + 1} frames down; a MonoMod hook above it ({unnamed.Text.Trim()}) belongs to a mod Blame Finder couldn't name, which may be the real cause");
+                }
             }
             else if (r.LoggedBy != null)
             {

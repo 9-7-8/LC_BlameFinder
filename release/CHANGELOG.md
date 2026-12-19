@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+- A mod that only runs the game's own coroutine (a wrapper like LethalPerformance's yield timer, with nothing but game code above it) is no longer blamed for what the game's code did; the report names it as the wrapper instead.
+- "Source mesh … does not allow read access" (Unity's navmesh bake) now says it's the mesh's import settings, not code, and names the interior and moon it happened on.
+
 ## 0.2.3
 - **Fairer blame.** A stack line whose type no loaded mod would hand over by name (it failed to load, or the name is the compiler's) is now matched to the one mod with code in that namespace; before, it was skipped and a mod further down the stack got the blame (a navmesh line blamed on LethalPerformance, though DawnLib's hook was above it).
 - The report says which frame the blame came from ("first mod code in the stack (frame N: …)"), and prints that frame even when it is below the lines shown. A mod 7 or more frames down under a hook no one could be named for gets a note that the hook's mod may be the real cause.

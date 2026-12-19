@@ -184,7 +184,7 @@ namespace BlameFinderMod
         [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
 
         /// <summary>A field or property by name (DunGen has both kinds), or null.</summary>
-        static object Member(object o, string name)
+        internal static object Member(object o, string name)
         {
             if (o == null) return null;
             var t = o.GetType();

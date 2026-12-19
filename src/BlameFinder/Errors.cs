@@ -200,10 +200,46 @@ namespace BlameFinderMod
             Blame(r);
         }
 
+        static readonly System.Text.RegularExpressions.Regex ReadAccess = new System.Text.RegularExpressions.Regex(@"Source mesh (.+?) does not allow read access");
+
+        /// <summary>A mod frame that only runs the game's coroutine: its method is a MoveNext (or a yield/coroutine wrapper),
+        /// every frame above it is the game's, Unity's or BepInEx's, and one of those is a game coroutine's MoveNext.</summary>
+        static bool IsCoroutineDriver(List<Frame> frames, Frame f)
+        {
+            int at = frames.IndexOf(f);
+            if (at <= 0) return false;
+            var name = (f.MethodName ?? "") + " " + (f.TypeName ?? "");
+            bool wrapper = f.MethodName == "MoveNext" || System.Text.RegularExpressions.Regex.IsMatch(name, "yield|coroutine|enumerat", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!wrapper) return false;
+            bool gameCoroutine = false;
+            for (int i = 0; i < at; i++)
+            {
+                var g = frames[i];
+                if (g.Kind == CodeKind.Mod) return false;
+                if ((g.Kind == CodeKind.Game || g.Target != null) && ((g.MethodName == "MoveNext" && (g.TypeName ?? "").Contains("+<")) || (g.TargetMethod ?? "").Contains("MoveNext") || (g.TargetType ?? "").Contains("+<")))
+                    gameCoroutine = true;
+            }
+            // a wrapper named for what it is (a yield or coroutine wrapper) counts even if the game's coroutine frame was lost
+            return gameCoroutine || System.Text.RegularExpressions.Regex.IsMatch(name, "yield|coroutine", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>"on interior X, moon Y" from the game's state now (main thread), or "" when there's no round.</summary>
+        static string WhereNow()
+        {
+            string flow = null, moon = null;
+            try { flow = (Landing.Member(Landing.Member(Landing.Member(RoundManager.Instance, "dungeonGenerator"), "Generator"), "DungeonFlow") as UnityEngine.Object)?.name; } catch { }
+            try { moon = StartOfRound.Instance?.currentLevel?.PlanetName; } catch { }
+            if (flow == null && moon == null) return "outside a round";
+            return "on " + (flow != null ? "interior " + flow : "an unknown interior") + (moon != null ? ", moon " + moon : "");
+        }
+
         static void Blame(ErrorRecord r)
         {
             r.Also.Clear(); r.Patchers.Clear(); r.Hooks.Clear(); r.Hints.Clear(); r.Blamed = null;
-            var mods = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null).Select(f => f.Mod).Distinct().ToList();
+            // 0.2.4: a mod frame that only drives the game's own coroutine (a wrapper's MoveNext, with nothing but game code
+            // above it) didn't cause what the game's code did; it's named, not blamed
+            var drivers = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null && IsCoroutineDriver(r.Frames, f)).ToList();
+            var mods = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null && !drivers.Contains(f)).Select(f => f.Mod).Distinct().ToList();
             var game = r.Frames.FirstOrDefault(f => f.Kind == CodeKind.Game || f.Target != null);
             r.Where = game == null ? null : game.Target ?? game.Where;
 
@@ -232,6 +268,14 @@ namespace BlameFinderMod
                         r.Hints.Add($"{r.Blamed.Mod?.Short ?? "that mod"} is {at + 1} frames down; a MonoMod hook above it ({unnamed.Text.Trim()}) belongs to a mod Blame Finder couldn't name, which may be the real cause");
                 }
             }
+            else if (ReadAccess.IsMatch(r.Message ?? ""))
+            {
+                // 0.2.4: Unity's navmesh bake can't read a mesh: the mesh's import settings (in the interior or moon that
+                // ships it), not code. Name the interior and moon it happened on.
+                r.Primary = null;
+                var mesh = ReadAccess.Match(r.Message).Groups[1].Value;
+                r.Reason = $"no single mod: Unity's navmesh build can't read the mesh \"{mesh}\" (it wasn't imported with Read/Write on), {WhereNow()}; whoever made that interior or moon ships the mesh";
+            }
             else if (r.LoggedBy != null)
             {
                 r.Primary = r.LoggedBy;
@@ -245,6 +289,10 @@ namespace BlameFinderMod
                     : "no mod code in the stack (only the game, Unity or BepInEx)";
                 if (r.Source != "Unity") r.Reason += $" (log source \"{r.Source}\", not matched to a plugin)";
             }
+
+            foreach (var d in drivers.GroupBy(f => f.Mod).Select(g => g.First()))
+                r.Hints.Add($"{d.Mod.Short} is in the stack only as the wrapper running the game's own coroutine (frame {r.Frames.IndexOf(d) + 1}: {d.Where}), so it isn't blamed");
+            if (ReadAccess.IsMatch(r.Message ?? "") && r.Primary != null) r.Hints.Add("the mesh it names can't be read by the navmesh build, " + WhereNow());
 
             // Harmony: every mod patching the game methods in this stack
             foreach (var f in r.Frames.Where(f => f.IsHarmonyCopy).GroupBy(f => f.Target).Select(g => g.First()).Take(4))

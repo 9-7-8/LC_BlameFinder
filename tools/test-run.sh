@@ -15,7 +15,7 @@ if running; then echo "Lethal Company is already running: not starting."; exit 2
 GUARD="$(dirname "$0")/../../modpack-builder/tools/smoketest/guard.sh"
 if [ -f "$GUARD" ]; then . "$GUARD"; guard_begin || exit 4; else echo "WARNING: $GUARD not found, so her settings file is NOT protected"; fi
 rm -rf "$ROOT/$P"; mkdir -p "$DL"
-python -I "$C/lethal-company/tools/build_profile.py" "$P" "$LIST" "$DL" > "$DL.build.txt" 2>&1; grep -E "^(DONE|FAIL)" "$DL.build.txt"
+python -I "$C/company-rnd/tools/build_profile.py" "$P" "$LIST" "$DL" > "$DL.build.txt" 2>&1; grep -E "^(DONE|FAIL)" "$DL.build.txt"
 if [ "$MODE" != "noef" ]; then
   ZIP="$(ls "$REPO"/release/BlameFinder-*.zip | tail -1)"
   (cd "$C/modpack-builder/tools/smoketest" && python -I -c "

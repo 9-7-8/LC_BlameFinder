@@ -48,7 +48,15 @@ namespace BlameFinderMod
         static readonly List<ErrorRecord> waiting = new List<ErrorRecord>();
         [ThreadStatic] static bool busy;
         internal static int Total, Overflow;
+        /// <summary>The report has something new to show (an error, a blame, a section) and should be written soon.</summary>
         internal static volatile bool Dirty;
+        /// <summary>Only counts of known errors changed since the report was written: that can wait.</summary>
+        internal static volatile bool Repeated;
+        // Exact repeats, found by a hash of everything that was logged, so that a mod logging the same error every frame
+        // doesn't cost a key each time. (Two different errors would need the same 64-bit hash and the same length to be
+        // counted as one.) Emptied when full: errors whose text keeps changing would otherwise fill it.
+        const int MaxExact = 4096;
+        static readonly Dictionary<ulong, (ErrorRecord record, int length)> exact = new Dictionary<ulong, (ErrorRecord, int)>();
         static readonly Stopwatch clock = Stopwatch.StartNew();
         static readonly Regex Digits = new Regex(@"\d+", RegexOptions.Compiled);
         static readonly Regex ExceptionName = new Regex(@"\b([A-Z]\w*(Exception|Error))\b(?=[:\s]|$)", RegexOptions.Compiled);
@@ -106,23 +114,59 @@ namespace BlameFinderMod
         static void Add(string level, string source, string message, string stack, string phase = null, StackTrace captured = null, DateTime? time = null)
         {
             message = message ?? ""; stack = stack ?? "";
+            ulong hash = Hash(level, source, message, stack);
+            int length = message.Length + stack.Length;
+            lock (byKey)
+                if (exact.TryGetValue(hash, out var same) && same.length == length) { Total++; same.record.Count++; Repeated = true; return; }
             string first = FirstLine(message);
             string key = level + "|" + source + "|" + Digits.Replace(Cap(first, 300), "#") + "|" + Cap(stack, 400) + "|" + Cap(AtLines(message), 400);
             ErrorRecord r;
             lock (byKey)
             {
                 Total++;
-                if (byKey.TryGetValue(key, out r)) { r.Count++; Dirty = true; return; }
-                if (byKey.Count >= MaxDistinct) { Overflow++; return; }
-                r = new ErrorRecord { Key = key, Level = level, Source = source, Message = Cap(message, 4000), Stack = Cap(stack, 8000), FirstPhase = phase ?? Plugin.Phase, FirstTime = time ?? DateTime.Now, FirstSeconds = (float)clock.Elapsed.TotalSeconds };
-                byKey[key] = r;
-                all.Add(r);
+                bool known = byKey.TryGetValue(key, out r);
+                if (!known && byKey.Count >= MaxDistinct) { Overflow++; return; }
+                if (!known)
+                {
+                    r = new ErrorRecord { Key = key, Level = level, Source = source, Message = Cap(message, 4000), Stack = Cap(stack, 8000), FirstPhase = phase ?? Plugin.Phase, FirstTime = time ?? DateTime.Now, FirstSeconds = (float)clock.Elapsed.TotalSeconds };
+                    byKey[key] = r;
+                    all.Add(r);
+                }
+                if (exact.Count >= MaxExact) exact.Clear();
+                exact[hash] = (r, length);
+                if (known) { r.Count++; Repeated = true; return; }
             }
             // No stack from Unity or the mod: take one now, while we're still inside the call that logged it.
             if (stack.Trim().Length == 0 && AtLines(message).Length == 0 && Plugin.CaptureStacks)
                 try { r.Captured = captured == NoStack ? null : captured ?? new StackTrace(1, false); } catch { }
             fresh.Enqueue(r);
             Dirty = true;
+        }
+
+        static ulong Hash(string level, string source, string message, string stack)
+        {
+            ulong h = 14695981039346656037UL;   // FNV-1a
+            foreach (char c in level) { h ^= c; h *= 1099511628211UL; }
+            h *= 1099511628211UL;
+            foreach (char c in source) { h ^= c; h *= 1099511628211UL; }
+            h *= 1099511628211UL;
+            foreach (char c in message) { h ^= c; h *= 1099511628211UL; }
+            h *= 1099511628211UL;
+            foreach (char c in stack) { h ^= c; h *= 1099511628211UL; }
+            return h;
+        }
+
+        /// <summary>The text up to the end of its first <paramref name="max"/> lines that aren't blank.</summary>
+        static string FirstLines(string s, int max)
+        {
+            int lines = 0; bool blank = true;
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] != '\n') { if (!char.IsWhiteSpace(s[i])) blank = false; continue; }
+                if (!blank && ++lines == max) return s.Substring(0, i);
+                blank = true;
+            }
+            return s;
         }
 
         static string FirstLine(string s) { int i = s.IndexOf('\n'); return (i >= 0 ? s.Substring(0, i) : s).Trim(); }
@@ -195,6 +239,7 @@ namespace BlameFinderMod
             r.Frames = Frames.FromText(r.Message, r.Stack, 60);
             if (r.Frames.Count == 0 && r.Captured != null) { r.Frames = Frames.FromCaptured(r.Captured, 60); r.StackCaptured = r.Frames.Count > 0; }
             r.Captured = null;
+            r.Stack = FirstLines(r.Stack, Plugin.MaxStackLines);   // the frames are read; the report never prints more lines than this
             if (r.Source != "Unity") r.LoggedBy = ModIndex.ForSource(r.Source);
             r.WaitsForScan = MissingScan.Key(r.Message) != null && Plugin.ScanOn;
             Blame(r);

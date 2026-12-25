@@ -9,7 +9,8 @@ using BepInEx.Bootstrap;
 namespace BlameFinderMod
 {
     /// <summary>BepInEx/BlameFinder-report.txt: plain text a player can paste into a bug report. Rewritten at most
-    /// every few seconds while something changes, and when the game closes.</summary>
+    /// every few seconds while something new comes in, at most once a minute while known errors only repeat, and when
+    /// the game closes.</summary>
     internal static class Report
     {
         internal static string FilePath => Path.Combine(Paths.BepInExRootPath, "BlameFinder-report.txt");
@@ -20,7 +21,7 @@ namespace BlameFinderMod
             if (!Plugin.ReportOn) return;
             try
             {
-                Errors.Dirty = false;
+                Errors.Dirty = false; Errors.Repeated = false;
                 File.WriteAllText(FilePath, Build(), new UTF8Encoding(false));
             }
             catch (Exception e) { Plugin.Internal("report file", e); }

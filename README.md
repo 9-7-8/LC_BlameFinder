@@ -20,9 +20,12 @@ store page.
 
 **Cheap handlers.** The handler only builds a key (level, source, first message line with digits replaced, the first
 400 characters of the stack and of any "at ..." lines in the message), counts repeats under a lock, and queues new
-ones. Repeats are never logged again: a mod that throws every frame costs one dictionary lookup per throw. A
+ones. Repeats are never logged again. An exact repeat (same level, source, message and stack) is found before any key
+is built, by a 64-bit FNV-1a hash of the four texts plus their length (0.2.5; a table of at most 4,096 hashes, emptied
+when full), so a mod that throws every frame costs one hash and one dictionary lookup per throw and no new strings. A
 `[ThreadStatic]` guard stops re-entry; everything is in try/catch, so the handler can't throw. At most 2,000 distinct
-errors are kept; after that they're only counted.
+errors are kept; after that they're only counted. Once an error's stack has been read into frames, only its first 40
+lines are kept (the most the `Stack lines` setting can print).
 
 **A stack where there is none.** When an error arrives with no stack trace at all (common for `Debug.LogError` and
 `ManualLogSource.LogError` calls), the handler, which is still running inside the call that logged it, takes a
@@ -81,8 +84,11 @@ while the ship was leaving, quitting. Read from `StartOfRound.Instance` (`inShip
 ```
 
 ### 2. Report file (`Report.cs`)
-`BepInEx/BlameFinder-report.txt`, rewritten at most every 5 seconds while something changed, and when the game quits
-(`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). Sections: header (game
+`BepInEx/BlameFinder-report.txt`, rewritten at most every 5 seconds while something new came in (a new distinct error,
+a blame, a finished scan, a landing, the launch numbers), at most once a minute while known errors only repeat (0.2.5:
+before, a single error repeating kept the whole report being rebuilt and written every 5 seconds), and when the game quits
+(`OnApplicationQuit` and again in `OnDestroy`, which catches errors from other mods' quit code). So while the game runs,
+the counts in the file can be up to a minute behind; the file written at quit is complete. Sections: header (game
 version, plugin count, phase now), summary per mod sorted by count, missing
 methods, bad data, launch time and memory, landings, errors by mod (count, phase, time, message, reason, also-in-stack, patchers, hooks, notes, first N
 stack lines), and the plugin list with packages.
@@ -117,6 +123,24 @@ is scanned instead (problems are still credited to the mod whose folder the orig
 memory (no `Location`) and its module version ID differs from the file's, the file says nothing about what runs, so it
 isn't scanned. Both lists go in the log (Info) and the report, with paths shown from `BepInEx/` on (never the
 player's user folder). Nothing is special-cased for any one mod.
+
+**Remembered between launches (0.2.5, `ScanCache.cs`).** Reading every DLL with Cecil at every launch cost its time and,
+more lastingly, memory: Mono never gives back heap it has grown, and the scan ran while the launch was at its peak. Each
+DLL's result is now kept in `BepInEx/cache/BlameFinder/scan.bin` with everything it depended on:
+- the DLL's own size and last-write time;
+- the copy the game really loaded: whether it came from memory as another build, or from another file (and that
+  file's path, size and time);
+- for every assembly the DLL refers to (installed or not), a stamp of the files of that name in the game's Managed
+  folder, `BepInEx/core` and `plugins` (path, size, time, summed), plus the loaded copy when the game didn't load it
+  from one of those files (its module version ID, or the other file's stamp). A reference to a mod that isn't installed
+  has stamp 0, so installing it later makes the DLL be read again.
+
+The whole list is dropped when Blame Finder's version changes or anything under `BepInEx/patchers` changes (a preloader
+patcher can change what any loaded assembly has). At launch a DLL whose stamps all match is not opened: its remembered
+result is used, in the same order as a fresh scan, so the report reads the same. Only new or changed DLLs, and DLLs
+that refer to one, are read, and Cecil's resolver is only created if there is something to read and disposed afterwards.
+The log line says how many were read. Not caught: a preloader patcher whose own settings change what it adds to an
+assembly, with no file changing. Setting `Remember scan results` off (or deleting the file) reads everything again.
 
 This is the same check as the `ilpatch check` command we used for the Diversity fork, made to run inside the game.
 
@@ -189,6 +213,7 @@ dependency, `LethalConfigSupport.cs`, every setting with its description). All o
 |---|---|---|---|
 | Parts | Blame errors | true | restart |
 | Parts | Missing method scan | true | restart |
+| Parts | Remember scan results | true | restart |
 | Parts | Bad data checks | true | restart |
 | Parts | Launch time and memory | true | restart (the preloader reads the config file itself) |
 | Parts | Landing times | true | restart |

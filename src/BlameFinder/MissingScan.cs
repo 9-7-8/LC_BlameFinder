@@ -26,12 +26,16 @@ namespace BlameFinderMod
     /// otherwise only shows up as "MissingMethodException: Method not found", often with no stack at all.
     /// A reference is only reported if Cecil can't resolve it on disk AND the loaded assembly in memory hasn't got it
     /// either (preloader patchers can add members). References into mods that aren't installed (soft dependencies)
-    /// are skipped: that's normal.</summary>
+    /// are skipped: that's normal.
+    /// Each DLL's result is kept on disk with what it depended on (<see cref="ScanCache"/>), so a later launch only reads
+    /// the DLLs that are new or changed, or that refer to one that is.</summary>
     internal static class MissingScan
     {
         internal static volatile bool Done;
         internal static readonly List<MissingRef> Found = new List<MissingRef>();
         internal static int Files, Skipped;
+        /// <summary>How many of <see cref="Files"/> were read with Cecil this launch; the rest came from the last launch's results.</summary>
+        internal static int FilesRead;
         internal static double Seconds;
         internal static string Failure;
         /// <summary>DLLs whose loaded copy came from another file (scanned there instead), and ones loaded from memory
@@ -94,12 +98,7 @@ namespace BlameFinderMod
             DefaultAssemblyResolver resolver = null;
             try
             {
-                resolver = new DefaultAssemblyResolver();
-                foreach (var d in resolver.GetSearchDirectories()) resolver.RemoveSearchDirectory(d);
-                resolver.AddSearchDirectory(Paths.ManagedPath);
-                resolver.AddSearchDirectory(Path.Combine(Paths.BepInExRootPath, "core"));
                 var files = Directory.GetFiles(Paths.PluginPath, "*.dll", SearchOption.AllDirectories);
-                foreach (var dir in files.Select(Path.GetDirectoryName).Distinct(StringComparer.OrdinalIgnoreCase)) resolver.AddSearchDirectory(dir);
 
                 // what a reference can point into: the game's assemblies and the installed mods' DLLs (HookGen's MMHOOK too)
                 var targets = new HashSet<string>(Directory.GetFiles(Paths.ManagedPath, "*.dll").Select(Path.GetFileNameWithoutExtension).Where(n => !Framework.IsMatch(n)), StringComparer.OrdinalIgnoreCase);
@@ -108,22 +107,84 @@ namespace BlameFinderMod
                 foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
                     try { if (!a.IsDynamic && !loaded.ContainsKey(a.GetName().Name)) loaded[a.GetName().Name] = a; } catch { }
 
+                var stamps = new ScanStamps(files, loaded);
+                ulong patchers = ScanStamps.OfPatchers();
+                var remembered = Plugin.RememberScan ? ScanCache.Read(patchers) : new Dictionary<string, ScanEntry>();
+                var entries = new List<ScanEntry>();
+                string root = Path.GetFullPath(Paths.PluginPath).TrimEnd('\\', '/');
+
                 foreach (var file in files)
                 {
                     if (cancel) { Failure = "stopped (the game was closing)"; return; }
                     string name = Path.GetFileNameWithoutExtension(file);
                     if (name.StartsWith("MMHOOK_", StringComparison.OrdinalIgnoreCase)) continue;   // generated for this game version
-                    try { ScanFile(file, resolver, targets, loaded); Files++; }
-                    catch (BadImageFormatException) { Skipped++; }    // not a .NET DLL (native library)
-                    catch (Exception) { Skipped++; }
+                    var info = new FileInfo(file);
+                    string rel = Path.GetFullPath(file).Substring(root.Length + 1).Replace('\\', '/');
+                    if (!remembered.TryGetValue(rel, out var entry) || !StillTrue(entry, file, info, loaded, stamps))
+                    {
+                        if (resolver == null) resolver = MakeResolver(files);
+                        entry = new ScanEntry { Path = rel, Size = info.Length, Ticks = info.LastWriteTimeUtc.Ticks };
+                        try
+                        {
+                            FilesRead++;
+                            if (!ScanFile(file, entry, resolver, targets, loaded, stamps)) { Files++; continue; }   // stopped part-way
+                        }
+                        catch (BadImageFormatException) { entry.NotDotNet = true; }    // not a .NET DLL (native library)
+                        catch (Exception) { Skipped++; continue; }
+                    }
+                    entries.Add(entry);
+                    if (entry.NotDotNet) { Skipped++; continue; }
+                    AddResult(file, entry);
+                    Files++;
                 }
+                if (Plugin.RememberScan && (FilesRead > 0 || entries.Count != remembered.Count))
+                    try { ScanCache.Write(patchers, entries); } catch { }   // not saved: read again next launch
             }
             catch (Exception e) { Failure = e.GetType().Name + ": " + e.Message; }
             finally
             {
-                try { resolver?.Dispose(); } catch { }
+                try { resolver?.Dispose(); } catch { }   // lets go of every module Cecil read
                 Seconds = sw.Elapsed.TotalSeconds;
                 Done = true;
+            }
+        }
+
+        /// <summary>Only made when some DLL has to be read.</summary>
+        static DefaultAssemblyResolver MakeResolver(string[] files)
+        {
+            var resolver = new DefaultAssemblyResolver();
+            foreach (var d in resolver.GetSearchDirectories()) resolver.RemoveSearchDirectory(d);
+            resolver.AddSearchDirectory(Paths.ManagedPath);
+            resolver.AddSearchDirectory(Path.Combine(Paths.BepInExRootPath, "core"));
+            foreach (var dir in files.Select(Path.GetDirectoryName).Distinct(StringComparer.OrdinalIgnoreCase)) resolver.AddSearchDirectory(dir);
+            return resolver;
+        }
+
+        /// <summary>Whether a result from an earlier launch still holds: the DLL, the copy the game loaded and every
+        /// assembly it refers to are the same files as then.</summary>
+        static bool StillTrue(ScanEntry e, string file, FileInfo info, Dictionary<string, Assembly> loaded, ScanStamps stamps)
+        {
+            if (e.Size != info.Length || e.Ticks != info.LastWriteTimeUtc.Ticks) return false;
+            if (e.NotDotNet) return true;
+            string other = LoadedElsewhere(file, e.Assembly, e.Mvid, loaded, out bool fromMemory);
+            if (fromMemory != e.FromMemory || (other == null ? null : Shown(other)) != e.LoadedFrom) return false;
+            if (other != null && ScanStamps.OfFile(other) != e.LoadedFromStamp) return false;
+            foreach (var reference in e.References)
+                if (stamps.Of(reference.Key) != reference.Value) return false;
+            return true;
+        }
+
+        /// <summary>Adds one DLL's result (fresh or remembered) to what the report shows.</summary>
+        static void AddResult(string file, ScanEntry e)
+        {
+            string dll = Path.GetFileName(file);
+            var mod = e.Missing.Count > 0 ? ModIndex.ForFile(file) : null;
+            lock (Found)
+            {
+                if (e.FromMemory) { LoadedFromMemory.Add(dll); return; }
+                if (e.LoadedFrom != null) LoadedFromElsewhere.Add(dll + " (loaded from " + e.LoadedFrom + ")");
+                UnusedTypes.AddRange(e.Unused);
+                foreach (var x in e.Missing) { x.Mod = mod; x.File = dll; Found.Add(x); }
             }
         }
 
@@ -134,15 +195,15 @@ namespace BlameFinderMod
         /// patcher may load a fixed copy from somewhere else (BepInEx/cache) in its place. Null when the loaded copy is this
         /// file, or the assembly isn't loaded. Sets <paramref name="fromMemory"/> when it was loaded from bytes (no file)
         /// and isn't the same build as the file, so the file on disk says nothing about what runs.</summary>
-        static string LoadedElsewhere(string file, AssemblyDefinition onDisk, Dictionary<string, Assembly> loaded, out bool fromMemory)
+        static string LoadedElsewhere(string file, string assembly, Guid mvid, Dictionary<string, Assembly> loaded, out bool fromMemory)
         {
             fromMemory = false;
-            if (!loaded.TryGetValue(onDisk.Name.Name, out var a)) return null;
+            if (!loaded.TryGetValue(assembly, out var a)) return null;
             string loc = null;
             try { loc = a.Location; } catch { }
             if (string.IsNullOrEmpty(loc))
             {
-                try { fromMemory = a.ManifestModule.ModuleVersionId != onDisk.MainModule.Mvid; } catch { }
+                try { fromMemory = a.ManifestModule.ModuleVersionId != mvid; } catch { }
                 return null;
             }
             try
@@ -166,26 +227,30 @@ namespace BlameFinderMod
             return Path.GetFileName(path);
         }
 
-        static void ScanFile(string file, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded)
+        /// <summary>Reads one DLL into <paramref name="e"/>. False if the game began closing part-way (the result isn't whole).</summary>
+        static bool ScanFile(string file, ScanEntry e, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded, ScanStamps stamps)
         {
             var asm = Read(file, resolver);
             try
             {
+                e.Assembly = asm.Name.Name; e.Mvid = asm.MainModule.Mvid;
                 // scan what actually runs: if the game loaded this assembly from another file (a preloader's fixed copy), read that
-                string other = LoadedElsewhere(file, asm, loaded, out bool fromMemory);
-                if (fromMemory) { lock (Found) LoadedFromMemory.Add(Path.GetFileName(file)); return; }
+                string other = LoadedElsewhere(file, e.Assembly, e.Mvid, loaded, out e.FromMemory);
+                if (e.FromMemory) return true;
                 if (other != null)
                 {
                     var copy = Read(other, resolver);
                     asm.Dispose(); asm = copy;
-                    lock (Found) LoadedFromElsewhere.Add(Path.GetFileName(file) + " (loaded from " + Shown(other) + ")");
+                    e.LoadedFrom = Shown(other); e.LoadedFromStamp = ScanStamps.OfFile(other);
                 }
-                ScanAssembly(file, asm, resolver, targets, loaded);
+                foreach (var name in asm.MainModule.AssemblyReferences.Select(r => r.Name).Distinct(StringComparer.OrdinalIgnoreCase))
+                    e.References.Add(new KeyValuePair<string, ulong>(name, stamps.Of(name)));
+                return ScanAssembly(file, asm, e, resolver, targets, loaded);
             }
             finally { asm.Dispose(); }
         }
 
-        static void ScanAssembly(string file, AssemblyDefinition asm, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded)
+        static bool ScanAssembly(string file, AssemblyDefinition asm, ScanEntry e, IAssemblyResolver resolver, HashSet<string> targets, Dictionary<string, Assembly> loaded)
         {
             {
                 var module = asm.MainModule;
@@ -194,7 +259,7 @@ namespace BlameFinderMod
 
                 foreach (var tr in module.GetTypeReferences())
                 {
-                    if (cancel) return;
+                    if (cancel) return false;
                     string scope = ScopeOf(tr);
                     if (scope == null || scope == self || !targets.Contains(scope)) continue;
                     if (!Installed(scope, loaded, resolver)) continue;
@@ -205,7 +270,7 @@ namespace BlameFinderMod
                 }
                 foreach (var mr in module.GetMemberReferences())
                 {
-                    if (cancel) return;
+                    if (cancel) return false;
                     if (!(mr is MethodReference) && !(mr is FieldReference)) continue;
                     var dt = mr.DeclaringType;
                     if (dt == null || dt.IsArray || dt.GetElementType().IsArray) continue;
@@ -228,11 +293,11 @@ namespace BlameFinderMod
                     foreach (var k in typeKeys)
                         if (!used.Contains(k))
                         {
-                            lock (Found) UnusedTypes.Add($"{missing[k].Member} in {Path.GetFileName(file)}");
+                            e.Unused.Add($"{missing[k].Member} in {Path.GetFileName(file)}");
                             missing.Remove(k);
                         }
                 }
-                if (missing.Count == 0) return;
+                if (missing.Count == 0) return true;
 
                 // where each one is used (only for the few DLLs that have any)
                 foreach (var t in module.GetTypes())
@@ -253,9 +318,8 @@ namespace BlameFinderMod
                             }
                         }
                     }
-                var mod = ModIndex.ForFile(file);
-                lock (Found)
-                    foreach (var x in missing.Values) { x.Mod = mod; x.File = Path.GetFileName(file); Found.Add(x); }
+                e.Missing.AddRange(missing.Values);
+                return true;
             }
         }
 

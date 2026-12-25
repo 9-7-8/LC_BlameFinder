@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5
+- **Lighter on every launch after the first.** The startup check for missing methods used to read every mod DLL at every launch. It now remembers its results and only reads mods that are new or changed, or that use one that is (new setting "Remember scan results", on by default). In a big pack that is less work while the game starts and less memory held for the rest of the session.
+- **Lighter while playing.** When the same errors kept repeating, the whole report was rebuilt and saved every 5 seconds; now that happens at most once a minute for repeats (still within 5 seconds for anything new, and always when the game closes). Counting a repeated error also takes less work. While the game runs, the counts in the report file can be up to a minute behind.
+- The report itself reads the same as before.
+- Not tested in the game yet.
+
 ## 0.2.4
 - A mod that only runs the game's own coroutine (a wrapper like LethalPerformance's yield timer, with nothing but game code above it) is no longer blamed for what the game's code did; the report names it as the wrapper instead.
 - "Source mesh … does not allow read access" (Unity's navmesh bake) now says it's the mesh's import settings, not code, and names the interior and moon it happened on.

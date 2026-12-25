@@ -39,7 +39,7 @@ namespace BlameFinderLaunch
         internal static readonly List<KeyValuePair<string, double>> Plugins = new List<KeyValuePair<string, double>>();
         static string openPlugin; static double openAt;
         internal static double PeakAtMenu = -1;
-        static bool menuSeen;
+        static volatile bool menuSeen;
 
         // the longest pauses between two log lines before the main menu: the slow work happened after "Before"
         internal class Gap { public double Seconds, At; public string Before, After; }
@@ -96,6 +96,7 @@ namespace BlameFinderLaunch
         {
             public void LogEvent(object sender, LogEventArgs e)
             {
+                if (menuSeen) return;   // the launch is over: nothing below is needed any more
                 try
                 {
                     double now = Now;

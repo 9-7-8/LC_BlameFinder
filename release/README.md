@@ -33,6 +33,7 @@ All on by default; change them in `BepInEx/config/nine78.blamefinder.cfg` or in-
 |---|---|---|
 | Blame errors | on | Name the likely mod for each error |
 | Missing method scan | on | The startup check for methods this game version doesn't have |
+| Remember scan results | on | Only check mods that are new or changed since the last launch |
 | Bad data checks | on | The terminal, item and moon checks |
 | Launch time and memory | on | Time the launch and estimate each mod's memory |
 | Landing times | on | Time each landing step by step and list the longest freezes |

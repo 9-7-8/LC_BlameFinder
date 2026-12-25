@@ -19,10 +19,11 @@ namespace BlameFinderMod
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.4";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.5";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
-        internal static bool BlameOn, ScanOn, DataOn, CaptureStacks = true;
+        internal static bool BlameOn, ScanOn, RememberScan, DataOn, CaptureStacks = true;
+        internal const int MaxStackLines = 40;
         static ConfigEntry<bool> report, logLines;
         static ConfigEntry<int> stackLines;
         internal static bool ReportOn => report == null || report.Value;
@@ -34,12 +35,13 @@ namespace BlameFinderMod
             Log = Logger;
             BlameOn = Config.Bind("Parts", "Blame errors", true, "Watch the log for errors and exceptions, and name the mod each one most likely comes from (from its stack trace, Harmony's patch list and the startup scan). Restart the game after changing it.").Value;
             ScanOn = Config.Bind("Parts", "Missing method scan", true, "At startup, on a background thread, check every mod DLL for methods, fields and types this game version (or the installed version of another mod) doesn't have. These cause \"MissingMethodException: Method not found\" errors that often have no stack trace. Restart the game after changing it.").Value;
+            RememberScan = Config.Bind("Parts", "Remember scan results", true, "Keep the missing method scan's results in BepInEx/cache/BlameFinder and, at the next launch, only read the mod DLLs that are new or changed, or that use one that is (less memory and work during the launch). Off: read every DLL at every launch, as before 0.2.5. Restart the game after changing it.").Value;
             DataOn = Config.Bind("Parts", "Bad data checks", true, "When a scene loads, check the terminal's keywords and pages, the item list and the moons' enemy and scrap lists for empty entries that crash other mods, and name the mod that added them where possible (LethalLib's records). Restart the game after changing it.").Value;
             Config.Bind("Parts", "Launch time and memory", true, "Time the launch (each stage, and each plugin's start-up) and measure how much memory each mod's asset bundles add, for the report's LAUNCH TIME AND MEMORY section. Uses read-only patches on Unity's asset bundle loading. Restart the game after changing it.");
             var landingOn = Config.Bind("Parts", "Landing times", true, "Time each landing step by step (lever, moon scene, dungeon, navmesh, level ready, doors, landed) and note the longest freezes on the way, for the report's LANDINGS section and one Info line per landing. Read-only patches on the game's landing methods. Restart the game after changing it.").Value;
             logLines = Config.Bind("Report", "Log lines", true, "Add one Warning line to the log for each distinct error (repeats are counted, not logged again), each missing method and each piece of bad data. Takes effect straight away.");
             report = Config.Bind("Report", "Report file", true, "Write BepInEx/BlameFinder-report.txt: every distinct error with its count, the likely mod, the reason, and the first lines of its stack. Plain text to paste into a bug report. Takes effect straight away.");
-            stackLines = Config.Bind("Report", "Stack lines", 8, new ConfigDescription("How many stack trace lines the report shows for each error. Takes effect straight away.", new AcceptableValueRange<int>(1, 40)));
+            stackLines = Config.Bind("Report", "Stack lines", 8, new ConfigDescription("How many stack trace lines the report shows for each error. Takes effect straight away.", new AcceptableValueRange<int>(1, MaxStackLines)));
             LethalConfigSupport.TryRegister(Config, "Names the mod most likely behind each error, and writes a report to paste into bug reports.", Logger, "Report/Log lines", "Report/Report file", "Report/Stack lines");
 
             if (BlameOn)
@@ -79,6 +81,8 @@ namespace BlameFinderMod
     /// each scene loads and rewrites the report.</summary>
     internal class Runner : MonoBehaviour
     {
+        const float WriteGap = 5f;          // seconds between report writes while something new keeps coming
+        const float RepeatWriteGap = 60f;   // and when all that changed is how often known errors happened
         static bool quitting, scanLogged;
         float lastWrite = -100f;
         string scene = "";
@@ -123,7 +127,8 @@ namespace BlameFinderMod
             if (Report.GameVersion == null) try { Report.GameVersion = GameVersion.Text(); } catch { }
             try { Errors.Process(50); } catch (Exception e) { Plugin.Internal("error handling", e); }
             if (Plugin.ScanOn && MissingScan.Done && !scanLogged) { scanLogged = true; LogScan(); }
-            if (Errors.Dirty && Time.realtimeSinceStartup - lastWrite > 5f)
+            float sinceWrite = Time.realtimeSinceStartup - lastWrite;
+            if ((Errors.Dirty && sinceWrite > WriteGap) || (Errors.Repeated && sinceWrite > RepeatWriteGap))
             {
                 lastWrite = Time.realtimeSinceStartup;
                 Report.Write();
@@ -166,7 +171,7 @@ namespace BlameFinderMod
                 if (MissingScan.UnusedTypes.Count > 0) Plugin.Log.LogInfo("Missing method scan: these types aren't installed but nothing uses them (only listed in the DLL), so they can't fail: " + string.Join(", ", MissingScan.UnusedTypes.Distinct()) + ".");
                 if (MissingScan.LoadedFromMemory.Count > 0) Plugin.Log.LogInfo("Missing method scan skipped these (loaded from memory as a different build than the file): " + string.Join(", ", MissingScan.LoadedFromMemory) + ".");
             }
-            Plugin.Log.LogInfo($"Missing method scan: {MissingScan.Files} DLLs checked in {MissingScan.Seconds:0.00} s on a background thread, {found.Count} problem(s){(MissingScan.Failure != null ? "; " + MissingScan.Failure : "")}.");
+            Plugin.Log.LogInfo($"Missing method scan: {MissingScan.Files} DLLs checked in {MissingScan.Seconds:0.00} s on a background thread ({MissingScan.FilesRead} read, the rest remembered from an earlier launch), {found.Count} problem(s){(MissingScan.Failure != null ? "; " + MissingScan.Failure : "")}.");
             Errors.Reblame();
         }
 

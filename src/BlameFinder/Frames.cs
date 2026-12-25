@@ -115,9 +115,9 @@ namespace BlameFinderMod
             {
                 int d = name.LastIndexOf('.');
                 f.TypeName = d > 0 ? name.Substring(0, d) : name; f.MethodName = d > 0 ? name.Substring(d + 1) : "";
-                // 0.2.3: a type no loaded assembly would hand over by name (it failed to load, or the name is a compiler's) is
-                // matched by its namespace to the one mod that has types there; before, such a frame was skipped and a mod
-                // further down the stack got the blame
+                // A type no loaded assembly would hand over by name (it failed to load, or the name is a compiler's) is
+                // matched by its namespace to the one mod that has types there; skipping such a frame would hand the blame
+                // to a mod further down the stack
                 f.Asm = ModIndex.ByNamespace(f.TypeName);
             }
             Classify(f);
@@ -147,7 +147,7 @@ namespace BlameFinderMod
             for (int i = 0; i < st.FrameCount && list.Count < max; i++)
             {
                 MethodBase m = null;
-                try { m = st.GetFrame(i)?.GetMethod(); } catch { }
+                try { m = st.GetFrame(i)?.GetMethod(); } catch { /* a frame whose method can't be read is treated as having none */ }
                 if (m == null) continue;
                 var dt = m.DeclaringType;
                 string typeName = dt?.FullName ?? "";

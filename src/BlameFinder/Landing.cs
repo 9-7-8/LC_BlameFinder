@@ -21,6 +21,7 @@ namespace BlameFinderMod
     {
         const int Kept = 5;            // landings in the report
         const float HitchSeconds = 0.25f;
+        const int KeptHitches = 12;    // longest freezes kept per landing
 
         internal class Step { public string What; public double At; public long Memory; }
         internal class Hitch { public double Seconds, At; public string After, Line, Source; }
@@ -83,9 +84,9 @@ namespace BlameFinderMod
                     var r = StartOfRound.Instance;
                     if (r != null && r.currentLevel != null && s.name == r.currentLevel.sceneName) Mark("moon scene loaded");
                 }
-                catch { }
+                catch { /* the round went away while the scene loaded: this step is left out of the timing */ }
             };
-            try { BepInEx.Logging.Logger.Listeners.Add(new LastLine()); } catch { }
+            try { BepInEx.Logging.Logger.Listeners.Add(new LastLine()); } catch { /* no listener: freezes are listed without their last log line */ }
             Plugin.Log.LogInfo($"Landing times: {patched} game steps timed (read only).");
         }
 
@@ -134,7 +135,7 @@ namespace BlameFinderMod
             current.Steps.Add(new Step { What = what, At = clock.Elapsed.TotalSeconds, Memory = mem });
             if (!patchers.ContainsKey(what))
                 foreach (var p in Points)
-                    if (p.step == what) { try { patchers[what] = Patches.Of(p.type.FullName, p.method); } catch { } break; }
+                    if (p.step == what) { try { patchers[what] = Patches.Of(p.type.FullName, p.method); } catch { /* the patchers of this step stay unlisted */ } break; }
         }
 
         static void Finish(string why)
@@ -201,7 +202,7 @@ namespace BlameFinderMod
             if (sor != null && sor != subscribed)
             {
                 subscribed = sor;
-                try { sor.StartedLandingShip += () => { try { Mark(Doors); } catch { } }; } catch (Exception e) { Plugin.Internal("landing timer (doors)", e); }
+                try { sor.StartedLandingShip += () => { try { Mark(Doors); } catch { /* timing only: never throw into the game's own event */ } }; } catch (Exception e) { Plugin.Internal("landing timer (doors)", e); }
             }
             var run = current;
             if (run == null || run.Done) return;
@@ -209,7 +210,7 @@ namespace BlameFinderMod
             if (dt < HitchSeconds) return;
             var h = new Hitch { Seconds = dt, At = clock.Elapsed.TotalSeconds, After = run.Steps.Count > 0 ? run.Steps[run.Steps.Count - 1].What : "?", Line = lastLine, Source = lastSource };
             run.Hitches.Add(h);
-            if (run.Hitches.Count > 12) run.Hitches.Remove(run.Hitches.OrderBy(x => x.Seconds).First());
+            if (run.Hitches.Count > KeptHitches) run.Hitches.Remove(run.Hitches.OrderBy(x => x.Seconds).First());
         }
 
         static string Summary(Run run)
@@ -274,7 +275,7 @@ namespace BlameFinderMod
                 var run = current;
                 if (run == null || run.Done) return;
                 if (e.Source == null || e.Source == Plugin.Log) return;   // our own lines (an error's blame line) say nothing about the freeze
-                try { lastSource = e.Source.SourceName; lastLine = e.Data?.ToString(); } catch { }
+                try { lastSource = e.Source.SourceName; lastLine = e.Data?.ToString(); } catch { /* inside the log path: an error thrown here would be logged and come straight back */ }
             }
             public void Dispose() { }
         }

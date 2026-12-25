@@ -89,7 +89,7 @@ namespace BlameFinderLaunch
                 __state.Owner = OwnerOf(__args != null && __args.Length > 0 ? __args[0] as string : null);
                 __state.Commit = Memory.CommitMB();
             }
-            catch { }
+            catch { /* measuring only: never throw into another mod's bundle load */ }
             __state.Start = Stopwatch.GetTimestamp();
             overheadTicks += __state.Start - t0;
         }
@@ -110,7 +110,7 @@ namespace BlameFinderLaunch
                     if (__result != null) ownerOfBundle[__result.GetInstanceID()] = __state.Owner;
                 }
             }
-            catch { }
+            catch { /* measuring only: never throw into another mod's bundle load */ }
             overheadTicks += Stopwatch.GetTimestamp() - t1;
             return __exception;
         }
@@ -124,7 +124,7 @@ namespace BlameFinderLaunch
             {
                 string owner = __state.Owner;
                 double disk = 0;
-                if (__args != null && __args.Length > 0 && __args[0] is string path) try { disk = new FileInfo(path).Length / 1048576.0; } catch { }
+                if (__args != null && __args.Length > 0 && __args[0] is string path) try { disk = new FileInfo(path).Length / 1048576.0; } catch { /* size not known: counted as 0 */ }
                 double start = Launch.Now;
                 lock (gate)
                 {
@@ -145,10 +145,10 @@ namespace BlameFinderLaunch
                             if (b != null) ownerOfBundle[b.GetInstanceID()] = owner;
                         }
                     }
-                    catch { }
+                    catch { /* measuring only: never throw into another mod's bundle load */ }
                 };
             }
-            catch { }
+            catch { /* measuring only: never throw into another mod's bundle load */ }
             overheadTicks += Stopwatch.GetTimestamp() - t1;
             return __exception;
         }
@@ -160,7 +160,7 @@ namespace BlameFinderLaunch
             __state = default;
             if (depth++ > 0) return;
             __state.Outer = true;
-            try { __state.Commit = Memory.CommitMB(); } catch { }
+            try { __state.Commit = Memory.CommitMB(); } catch { /* measuring only: never throw into another mod's bundle load */ }
             __state.Start = Stopwatch.GetTimestamp();
         }
 
@@ -180,7 +180,7 @@ namespace BlameFinderLaunch
                     if (mem >= 0 && __state.Commit >= 0) o.AssetMB += mem - __state.Commit;
                 }
             }
-            catch { }
+            catch { /* measuring only: never throw into another mod's bundle load */ }
             overheadTicks += Stopwatch.GetTimestamp() - t1;
             return __exception;
         }
@@ -192,7 +192,7 @@ namespace BlameFinderLaunch
             int id = b.GetInstanceID();
             if (ownerOfBundle.TryGetValue(id, out var n)) return n;
             string name = null;
-            try { name = b.name; } catch { }
+            try { name = b.name; } catch { /* a bundle already unloaded has no name */ }
             if (!string.IsNullOrEmpty(name) && ownerOfFileName.TryGetValue(name, out n)) { ownerOfBundle[id] = n; return n; }
             return "(bundle not seen loading" + (string.IsNullOrEmpty(name) ? ")" : ": " + name + ")");
         }
@@ -236,12 +236,12 @@ namespace BlameFinderLaunch
                     string n = a.GetName().Name;
                     if (notMods.Any(x => n.StartsWith(x, StringComparison.OrdinalIgnoreCase))) continue;
                     string loc = null;
-                    try { loc = a.Location; } catch { }
+                    try { loc = a.Location; } catch { /* an assembly made in memory has no location */ }
                     caller = FromPluginsPath(loc) ?? n;
                     break;
                 }
             }
-            catch { }
+            catch { /* the caller can't be worked out: named by the file below */ }
             if (caller != null) return caller;
             return path != null ? "file outside the mod folders: " + Path.GetFileName(path) : "(no mod in the calling code)";
         }

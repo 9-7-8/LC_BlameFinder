@@ -175,7 +175,7 @@ namespace BlameFinderMod
                             }
                         }
                     }
-                    catch { }
+                    catch { /* a LethalLib list that can't be read: the bad data is still reported, without the name of the mod that added it */ }
                 }
             }
         }

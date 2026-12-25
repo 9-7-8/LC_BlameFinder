@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.6
+- Code clean-up; no change in behaviour. (The remembered scan results are read fresh once after any update.)
+
 ## 0.2.5
 - **Lighter on every launch after the first.** The startup check for missing methods used to read every mod DLL at every launch. It now remembers its results and only reads mods that are new or changed, or that use one that is (new setting "Remember scan results", on by default). In a big pack that is less work while the game starts and less memory held for the rest of the session.
 - **Lighter while playing.** When the same errors kept repeating, the whole report was rebuilt and saved every 5 seconds; now that happens at most once a minute for repeats (still within 5 seconds for anything new, and always when the game closes). Counting a repeated error also takes less work. While the game runs, the counts in the report file can be up to a minute behind.

@@ -66,7 +66,7 @@ namespace BlameFinderMod
                     if (string.IsNullOrEmpty(at)) stamp += Hash(a.ManifestModule.ModuleVersionId.ToString());
                     else if (!files.Contains(System.IO.Path.GetFullPath(at))) stamp += OfFile(at);
                 }
-                catch { }
+                catch { /* an assembly that can't be stamped is left out; the DLL's own stamp still guards the entry */ }
             return answers[assembly] = stamp;
         }
 
@@ -74,7 +74,7 @@ namespace BlameFinderMod
         internal static ulong OfPatchers()
         {
             ulong sum = 0;
-            try { foreach (var file in Directory.GetFiles(Paths.PatcherPluginPath, "*.dll", SearchOption.AllDirectories)) sum += OfFile(file); } catch { }
+            try { foreach (var file in Directory.GetFiles(Paths.PatcherPluginPath, "*.dll", SearchOption.AllDirectories)) sum += OfFile(file); } catch { /* no patchers folder: nothing to stamp */ }
             return sum;
         }
 

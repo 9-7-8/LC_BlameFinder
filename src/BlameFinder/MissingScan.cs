@@ -105,7 +105,7 @@ namespace BlameFinderMod
                 foreach (var f in files) targets.Add(Path.GetFileNameWithoutExtension(f));
                 var loaded = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
                 foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
-                    try { if (!a.IsDynamic && !loaded.ContainsKey(a.GetName().Name)) loaded[a.GetName().Name] = a; } catch { }
+                    try { if (!a.IsDynamic && !loaded.ContainsKey(a.GetName().Name)) loaded[a.GetName().Name] = a; } catch { /* an assembly that won't give its name can't be what a reference points into */ }
 
                 var stamps = new ScanStamps(files, loaded);
                 ulong patchers = ScanStamps.OfPatchers();
@@ -200,10 +200,10 @@ namespace BlameFinderMod
             fromMemory = false;
             if (!loaded.TryGetValue(assembly, out var a)) return null;
             string loc = null;
-            try { loc = a.Location; } catch { }
+            try { loc = a.Location; } catch { /* an assembly made in memory has no location */ }
             if (string.IsNullOrEmpty(loc))
             {
-                try { fromMemory = a.ManifestModule.ModuleVersionId != mvid; } catch { }
+                try { fromMemory = a.ManifestModule.ModuleVersionId != mvid; } catch { /* builds can't be compared: taken as the same build */ }
                 return null;
             }
             try
@@ -223,7 +223,7 @@ namespace BlameFinderMod
                 string root = Path.GetFullPath(Paths.BepInExRootPath).TrimEnd('\\', '/');
                 if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return "BepInEx/" + path.Substring(root.Length + 1).Replace('\\', '/');
             }
-            catch { }
+            catch { /* a path that can't be shortened is shown by its file name */ }
             return Path.GetFileName(path);
         }
 
@@ -350,7 +350,7 @@ namespace BlameFinderMod
                 foreach (var a in p.CustomAttributes)
                 {
                     T(a.AttributeType);
-                    try { foreach (var arg in a.ConstructorArguments) { T(arg.Type); if (arg.Value is TypeReference tv) T(tv); } } catch { }
+                    try { foreach (var arg in a.ConstructorArguments) { T(arg.Type); if (arg.Value is TypeReference tv) T(tv); } } catch { /* attribute arguments Cecil can't decode (their type isn't installed): the attribute's own type is already counted */ }
                 }
             }
             void Sig(IMethodSignature m)
@@ -473,10 +473,21 @@ namespace BlameFinderMod
 
         static readonly Dictionary<string, string> Keywords = new Dictionary<string, string>
         {
-            ["System.Void"] = "void", ["System.Boolean"] = "bool", ["System.Single"] = "float", ["System.Double"] = "double",
-            ["System.Int32"] = "int", ["System.UInt32"] = "uint", ["System.Int64"] = "long", ["System.UInt64"] = "ulong",
-            ["System.Int16"] = "short", ["System.UInt16"] = "ushort", ["System.Byte"] = "byte", ["System.SByte"] = "sbyte",
-            ["System.String"] = "string", ["System.Object"] = "object", ["System.Char"] = "char",
+            ["System.Void"] = "void",
+            ["System.Boolean"] = "bool",
+            ["System.Single"] = "float",
+            ["System.Double"] = "double",
+            ["System.Int32"] = "int",
+            ["System.UInt32"] = "uint",
+            ["System.Int64"] = "long",
+            ["System.UInt64"] = "ulong",
+            ["System.Int16"] = "short",
+            ["System.UInt16"] = "ushort",
+            ["System.Byte"] = "byte",
+            ["System.SByte"] = "sbyte",
+            ["System.String"] = "string",
+            ["System.Object"] = "object",
+            ["System.Char"] = "char",
         };
 
         static string TypeDisplay(TypeReference t)

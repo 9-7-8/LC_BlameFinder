@@ -43,7 +43,7 @@ namespace BlameFinderLaunch
         {
             List<EarlyError> result;
             lock (gate) { open = false; result = kept; kept = new List<EarlyError>(); lost = dropped; }
-            try { if (listener != null) Logger.Listeners.Remove(listener); } catch { }
+            try { if (listener != null) Logger.Listeners.Remove(listener); } catch { /* already removed */ }
             listener = null;
             return result;
         }
@@ -62,7 +62,7 @@ namespace BlameFinderLaunch
                         return !t.Substring(t.IndexOf('=') + 1).Trim().Equals("false", StringComparison.OrdinalIgnoreCase);
                 }
             }
-            catch { }
+            catch { /* no readable cfg (a first launch): the default applies */ }
             return true;
         }
 
@@ -81,11 +81,11 @@ namespace BlameFinderLaunch
                     {
                         if (!open) return;
                         if (kept.Count >= Max) { dropped++; return; }
-                        if (stacks < MaxStacks) { stacks++; try { rec.Stack = new StackTrace(1, false); } catch { } }
+                        if (stacks < MaxStacks) { stacks++; try { rec.Stack = new StackTrace(1, false); } catch { /* no stack: kept without one */ } }
                         kept.Add(rec);
                     }
                 }
-                catch { }
+                catch { /* inside the log path: an error thrown here would be logged and come straight back */ }
                 finally { busy = false; }
             }
 

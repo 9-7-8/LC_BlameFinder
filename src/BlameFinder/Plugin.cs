@@ -19,7 +19,7 @@ namespace BlameFinderMod
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.5";
+        public const string Guid = "nine78.blamefinder", Name = "Blame Finder", Version = "0.2.6";
         internal static ManualLogSource Log;
         internal static volatile string Phase = "starting up";
         internal static bool BlameOn, ScanOn, RememberScan, DataOn, CaptureStacks = true;
@@ -65,7 +65,7 @@ namespace BlameFinderMod
         internal static void Internal(string part, Exception e)
         {
             lock (internalShown) if (!internalShown.Add(part)) return;
-            try { Log?.LogWarning($"Blame Finder couldn't do its {part}: {e.GetType().Name}: {e.Message}"); } catch { }
+            try { Log?.LogWarning($"Blame Finder couldn't do its {part}: {e.GetType().Name}: {e.Message}"); } catch { /* the log itself failed: nothing more to do */ }
         }
 
         internal static string MissingText(MissingRef f, bool withMod)
@@ -83,6 +83,8 @@ namespace BlameFinderMod
     {
         const float WriteGap = 5f;          // seconds between report writes while something new keeps coming
         const float RepeatWriteGap = 60f;   // and when all that changed is how often known errors happened
+        const int ErrorsPerFrame = 50;      // new errors blamed per frame, so a burst can't stall the game
+        const float LateCheckSeconds = 3f;  // the data checks run once more this long after a scene loads
         static bool quitting, scanLogged;
         float lastWrite = -100f;
         string scene = "";
@@ -95,9 +97,9 @@ namespace BlameFinderMod
             try { ModIndex.Build(); } catch (Exception e) { Plugin.Internal("plugin list", e); }
             Plugin.Log.LogInfo($"Indexed {ModIndex.PluginCount} plugins in {sw.Elapsed.TotalMilliseconds:0} ms on the main thread.");
             if (Plugin.ScanOn) MissingScan.Start();
-            SceneManager.activeSceneChanged += (a, b) => { scene = b.name ?? ""; LaunchLink.Scene(scene); lastState = -1; try { UpdatePhase(); } catch { } };
+            SceneManager.activeSceneChanged += (a, b) => { scene = b.name ?? ""; LaunchLink.Scene(scene); lastState = -1; try { UpdatePhase(); } catch { /* the phase is only a label in the report: the last one stays */ } };
             // the phase is set as soon as a scene has loaded, before its objects' Start (where many mods' errors happen)
-            SceneManager.sceneLoaded += (s, m) => { lastState = -1; try { UpdatePhase(); } catch { } };
+            SceneManager.sceneLoaded += (s, m) => { lastState = -1; try { UpdatePhase(); } catch { /* the phase is only a label in the report: the last one stays */ } };
             if (Plugin.DataOn) SceneManager.sceneLoaded += OnScene;
 #if DEBUG
             if (Environment.GetCommandLineArgs().Contains("--blame-finder-test")) StartCoroutine(SelfTest.Run());
@@ -116,16 +118,16 @@ namespace BlameFinderMod
         {
             yield return null; yield return null;
             try { DataChecks.Run(); } catch (Exception e) { Plugin.Internal("data checks", e); }
-            yield return new WaitForSecondsRealtime(3f);
+            yield return new WaitForSecondsRealtime(LateCheckSeconds);
             try { DataChecks.Run(); } catch (Exception e) { Plugin.Internal("data checks", e); }
         }
 
         void Update()
         {
-            try { UpdatePhase(); } catch { }
-            try { Landing.Frame(); } catch { }
-            if (Report.GameVersion == null) try { Report.GameVersion = GameVersion.Text(); } catch { }
-            try { Errors.Process(50); } catch (Exception e) { Plugin.Internal("error handling", e); }
+            try { UpdatePhase(); } catch { /* the phase is only a label in the report: the last one stays */ }
+            try { Landing.Frame(); } catch { /* timing only: never stop the error handling below */ }
+            if (Report.GameVersion == null) try { Report.GameVersion = GameVersion.Text(); } catch { /* asked again next frame */ }
+            try { Errors.Process(ErrorsPerFrame); } catch (Exception e) { Plugin.Internal("error handling", e); }
             if (Plugin.ScanOn && MissingScan.Done && !scanLogged) { scanLogged = true; LogScan(); }
             float sinceWrite = Time.realtimeSinceStartup - lastWrite;
             if ((Errors.Dirty && sinceWrite > WriteGap) || (Errors.Repeated && sinceWrite > RepeatWriteGap))
@@ -183,7 +185,7 @@ namespace BlameFinderMod
         void Flush()
         {
             MissingScan.Cancel();
-            try { Errors.Process(int.MaxValue); Errors.FlushWaiting(); } catch { }
+            try { Errors.Process(int.MaxValue); Errors.FlushWaiting(); } catch { /* closing: write whatever the report has */ }
             Report.Write();
         }
     }

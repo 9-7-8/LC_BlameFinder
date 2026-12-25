@@ -51,7 +51,7 @@ namespace BlameFinderMod
         internal static void Build()
         {
             try { managedNames = new HashSet<string>(Directory.GetFiles(Paths.ManagedPath, "*.dll").Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase); }
-            catch { }
+            catch { /* the game's folder can't be listed: assemblies are then judged by where they load from */ }
             // every DLL under plugins/, so assemblies loaded from memory (no Location) still find their package
             try
             {
@@ -62,7 +62,7 @@ namespace BlameFinderMod
                     if (!byAssemblyName.ContainsKey(id.Dll)) byAssemblyName[id.Dll] = id;
                 }
             }
-            catch { }
+            catch { /* the plugins folder can't be listed: plugins are still found through the chainloader below */ }
             foreach (var info in Chainloader.PluginInfos.Values.ToList())
             {
                 ModId id;
@@ -73,7 +73,7 @@ namespace BlameFinderMod
                 if (id.Dll != null) byAssemblyName[id.Dll] = id;
                 bySourceName[info.Metadata.Name] = id;
                 bySourceName[info.Metadata.GUID] = id;
-                try { if (info.Instance != null) byAssembly[info.Instance.GetType().Assembly] = id; } catch { }
+                try { if (info.Instance != null) byAssembly[info.Instance.GetType().Assembly] = id; } catch { /* a plugin with no instance: found by its file instead */ }
             }
             PluginCount = Chainloader.PluginInfos.Count;
             Ready = true;
@@ -99,7 +99,7 @@ namespace BlameFinderMod
                     if (m.Success) id.PackageVersion = m.Groups[1].Value;
                 }
             }
-            catch { }
+            catch { /* no readable manifest: the mod is named by its DLL alone */ }
             return id;
         }
 
@@ -127,7 +127,7 @@ namespace BlameFinderMod
                 if (a.IsDynamic) return CodeKind.Infrastructure;
                 if (name.StartsWith("Assembly-CSharp", StringComparison.OrdinalIgnoreCase) && !name.Contains("firstpass")) return CodeKind.Game;
                 string loc = "";
-                try { loc = a.Location ?? ""; } catch { }
+                try { loc = a.Location ?? ""; } catch { /* an assembly made in memory has no location */ }
                 if (loc.Length > 0)
                 {
                     string full = Path.GetFullPath(loc);
@@ -146,13 +146,13 @@ namespace BlameFinderMod
             return byAssembly.GetOrAdd(asm, a =>
             {
                 string loc = null;
-                try { loc = string.IsNullOrEmpty(a.Location) ? null : a.Location; } catch { }
+                try { loc = string.IsNullOrEmpty(a.Location) ? null : a.Location; } catch { /* an assembly made in memory has no location */ }
                 if (loc != null && byLocation.TryGetValue(Path.GetFullPath(loc), out var id)) return id;
                 var byName = ForAssemblyName(a.GetName().Name);
                 if (byName != null) return byName;
                 // a plugin class in it?
                 foreach (var info in Chainloader.PluginInfos.Values.ToList())
-                    try { if (info.Instance != null && info.Instance.GetType().Assembly == a) return ForSource(info.Metadata.GUID); } catch { }
+                    try { if (info.Instance != null && info.Instance.GetType().Assembly == a) return ForSource(info.Metadata.GUID); } catch { /* a plugin with no instance: try the next */ }
                 return new ModId { Dll = a.GetName().Name };
             });
         }
@@ -201,7 +201,7 @@ namespace BlameFinderMod
                 var found = new List<Assembly>();
                 foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    try { if (a.GetType(n, false) != null) found.Add(a); } catch { }
+                    try { if (a.GetType(n, false) != null) found.Add(a); } catch { /* an assembly that can't look types up doesn't have this one */ }
                 }
                 return found.ToArray();
             });
@@ -210,7 +210,7 @@ namespace BlameFinderMod
         internal static Type GetType(string fullName)
         {
             foreach (var a in FindType(fullName))
-                try { var t = a.GetType(fullName, false); if (t != null) return t; } catch { }
+                try { var t = a.GetType(fullName, false); if (t != null) return t; } catch { /* an assembly that can't look types up doesn't have this one */ }
             return null;
         }
     }

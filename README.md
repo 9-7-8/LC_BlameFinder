@@ -8,7 +8,7 @@ store page.
 
 - **Store page (player-facing):** [release/README.md](release/README.md).
 - **Changelog:** [release/CHANGELOG.md](release/CHANGELOG.md). **Every test run:** [TESTING.md](TESTING.md). **Licence:** GPL-3.0, [LICENSE](LICENSE).
-- Plugin GUID `nine78.blamefinder`, version 0.2.2. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
+- Plugin GUID `nine78.blamefinder`, version 0.2.6. Two DLLs: `plugins/BlameFinder/BlameFinder.dll` (the plugin) and `patchers/BlameFinder/BlameFinder.Preloader.dll` (the launch timer, a BepInEx preloader patcher). Hard dependency: BepInEx 5 (BepInExPack). Soft dependency: LethalConfig. Uses Mono.Cecil and HarmonyX from BepInEx's own `core` folder (not shipped).
 
 ## What it does
 

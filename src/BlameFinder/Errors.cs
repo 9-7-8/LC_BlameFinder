@@ -42,6 +42,10 @@ namespace BlameFinderMod
     internal static class Errors
     {
         internal const int MaxDistinct = 2000;
+        /// <summary>How many stack frames of an error are looked at.</summary>
+        const int MaxFrames = 60;
+        /// <summary>A blamed frame this deep under an unnamed hook gets a note that it may only have started things.</summary>
+        const int FarDownFrames = 6;
         static readonly Dictionary<string, ErrorRecord> byKey = new Dictionary<string, ErrorRecord>();
         static readonly List<ErrorRecord> all = new List<ErrorRecord>();
         static readonly ConcurrentQueue<ErrorRecord> fresh = new ConcurrentQueue<ErrorRecord>();
@@ -67,7 +71,7 @@ namespace BlameFinderMod
             if (busy) return;
             busy = true;
             try { Add(type.ToString(), "Unity", message, stack); }
-            catch { }
+            catch { /* inside the log path: an error thrown here would be logged and come straight back */ }
             finally { busy = false; }
         }
 
@@ -86,7 +90,7 @@ namespace BlameFinderMod
                     if (src == null || src is UnityLogSource || src == Plugin.Log || src.SourceName == "Unity Log") return;
                     Add(e.Level.ToString(), src.SourceName, e.Data?.ToString() ?? "", null);
                 }
-                catch { }
+                catch { /* inside the log path: an error thrown here would be logged and come straight back */ }
                 finally { busy = false; }
             }
 
@@ -138,7 +142,7 @@ namespace BlameFinderMod
             }
             // No stack from Unity or the mod: take one now, while we're still inside the call that logged it.
             if (stack.Trim().Length == 0 && AtLines(message).Length == 0 && Plugin.CaptureStacks)
-                try { r.Captured = captured == NoStack ? null : captured ?? new StackTrace(1, false); } catch { }
+                try { r.Captured = captured == NoStack ? null : captured ?? new StackTrace(1, false); } catch { /* no stack can be taken: the error is still counted, and blamed by who logged it */ }
             fresh.Enqueue(r);
             Dirty = true;
         }
@@ -194,7 +198,7 @@ namespace BlameFinderMod
             }
             if (waiting.Count > 0 && MissingScan.Done)
             {
-                foreach (var r in waiting) { try { Blame(r); } catch { } Log(r); }
+                foreach (var r in waiting) { try { Blame(r); } catch { /* one blame that fails must not stop the others; the error is still listed */ } Log(r); }
                 waiting.Clear();
             }
         }
@@ -202,7 +206,7 @@ namespace BlameFinderMod
         /// <summary>The game is closing before the scan finished: log what's waiting for it anyway.</summary>
         internal static void FlushWaiting()
         {
-            foreach (var r in waiting) { try { Blame(r); } catch { } Log(r); }
+            foreach (var r in waiting) { try { Blame(r); } catch { /* one blame that fails must not stop the others; the error is still listed */ } Log(r); }
             waiting.Clear();
         }
 
@@ -236,8 +240,8 @@ namespace BlameFinderMod
             var m = ExceptionName.Match(r.Message);
             r.Title = m.Success ? m.Groups[1].Value : Shorten(FirstLine(r.Message), 90);
             if (r.Title.Length == 0) r.Title = "(empty " + r.Level + ")";
-            r.Frames = Frames.FromText(r.Message, r.Stack, 60);
-            if (r.Frames.Count == 0 && r.Captured != null) { r.Frames = Frames.FromCaptured(r.Captured, 60); r.StackCaptured = r.Frames.Count > 0; }
+            r.Frames = Frames.FromText(r.Message, r.Stack, MaxFrames);
+            if (r.Frames.Count == 0 && r.Captured != null) { r.Frames = Frames.FromCaptured(r.Captured, MaxFrames); r.StackCaptured = r.Frames.Count > 0; }
             r.Captured = null;
             r.Stack = FirstLines(r.Stack, Plugin.MaxStackLines);   // the frames are read; the report never prints more lines than this
             if (r.Source != "Unity") r.LoggedBy = ModIndex.ForSource(r.Source);
@@ -272,8 +276,8 @@ namespace BlameFinderMod
         static string WhereNow()
         {
             string flow = null, moon = null;
-            try { flow = (Landing.Member(Landing.Member(Landing.Member(RoundManager.Instance, "dungeonGenerator"), "Generator"), "DungeonFlow") as UnityEngine.Object)?.name; } catch { }
-            try { moon = StartOfRound.Instance?.currentLevel?.PlanetName; } catch { }
+            try { flow = (Landing.Member(Landing.Member(Landing.Member(RoundManager.Instance, "dungeonGenerator"), "Generator"), "DungeonFlow") as UnityEngine.Object)?.name; } catch { /* no round, or a mod replaced the generator: the interior is left out */ }
+            try { moon = StartOfRound.Instance?.currentLevel?.PlanetName; } catch { /* no round: the moon is left out */ }
             if (flow == null && moon == null) return "outside a round";
             return "on " + (flow != null ? "interior " + flow : "an unknown interior") + (moon != null ? ", moon " + moon : "");
         }
@@ -281,7 +285,7 @@ namespace BlameFinderMod
         static void Blame(ErrorRecord r)
         {
             r.Also.Clear(); r.Patchers.Clear(); r.Hooks.Clear(); r.Hints.Clear(); r.Blamed = null;
-            // 0.2.4: a mod frame that only drives the game's own coroutine (a wrapper's MoveNext, with nothing but game code
+            // A mod frame that only drives the game's own coroutine (a wrapper's MoveNext, with nothing but game code
             // above it) didn't cause what the game's code did; it's named, not blamed
             var drivers = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null && IsCoroutineDriver(r.Frames, f)).ToList();
             var mods = r.Frames.Where(f => f.Kind == CodeKind.Mod && f.Mod != null && !drivers.Contains(f)).Select(f => f.Mod).Distinct().ToList();
@@ -304,9 +308,9 @@ namespace BlameFinderMod
                 int at = r.Frames.IndexOf(r.Blamed);
                 r.Reason = (r.StackCaptured ? "first mod code in the stack when it was logged" : "first mod code in the stack") + $" (frame {at + 1}: {r.Blamed.Where})";
                 r.Also.AddRange(mods.Skip(1));
-                // 0.2.3: a mod far down the stack, under a hook or patched copy nobody could be named for, is more likely
+                // A mod far down the stack, under a hook or patched copy nobody could be named for, is more likely
                 // just the code that started this (a coroutine driving the game), not the cause
-                if (at >= 6)
+                if (at >= FarDownFrames)
                 {
                     var unnamed = r.Frames.Take(at).FirstOrDefault(f => (f.IsMonoModHook || f.HookOf != null) && f.Mod == null);
                     if (unnamed != null)
@@ -315,7 +319,7 @@ namespace BlameFinderMod
             }
             else if (ReadAccess.IsMatch(r.Message ?? ""))
             {
-                // 0.2.4: Unity's navmesh bake can't read a mesh: the mesh's import settings (in the interior or moon that
+                // Unity's navmesh bake can't read a mesh: the mesh's import settings (in the interior or moon that
                 // ships it), not code. Name the interior and moon it happened on.
                 r.Primary = null;
                 var mesh = ReadAccess.Match(r.Message).Groups[1].Value;
@@ -359,7 +363,7 @@ namespace BlameFinderMod
 
         internal static void Reblame()
         {
-            foreach (var r in Snapshot()) if (r.Analysed) try { Blame(r); } catch { }
+            foreach (var r in Snapshot()) if (r.Analysed) try { Blame(r); } catch { /* one blame that fails must not stop the others; the record keeps its earlier blame */ }
             Dirty = true;
         }
 
@@ -383,7 +387,7 @@ namespace BlameFinderMod
             foreach (var m in methods)
             {
                 HarmonyLib.Patches info = null;
-                try { info = Harmony.GetPatchInfo(m); } catch { }
+                try { info = Harmony.GetPatchInfo(m); } catch { /* Harmony can't say for this method: it is listed without patchers */ }
                 if (info == null) continue;
                 Add(result, info.Prefixes, "prefix");
                 Add(result, info.Postfixes, "postfix");
@@ -401,7 +405,7 @@ namespace BlameFinderMod
             {
                 if (p.owner == Plugin.Guid || (p.owner ?? "").StartsWith(Plugin.Guid + ".", StringComparison.Ordinal)) continue;   // our own read-only patches (GameVersion.cs, the preloader's launch timer)
                 ModId mod = null;
-                try { mod = ModIndex.ForAssembly(p.PatchMethod?.DeclaringType?.Assembly); } catch { }
+                try { mod = ModIndex.ForAssembly(p.PatchMethod?.DeclaringType?.Assembly); } catch { /* the patch can't be traced to a mod: handled below as unknown */ }
                 into.Add((mod?.Short ?? "Harmony ID " + p.owner) + " (" + kind + ")");
             }
         }

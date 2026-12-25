@@ -109,7 +109,7 @@ namespace BlameFinderMod
                     {
                         s.AppendLine(r.StackCaptured ? "    Stack when it was logged (Unity gave none; Blame Finder took it):" : "    Stack:");
                         foreach (var l in stack) s.AppendLine("      " + l);
-                        // 0.2.3: the frame the blame came from, when it's below the printed lines
+                        // the frame the blame came from, when it's below the printed lines
                         if (r.Blamed != null && !stack.Contains(r.Blamed.Text))
                             s.AppendLine($"      ... ({r.Frames.IndexOf(r.Blamed) - stack.Count + 1} more) ...").AppendLine("      " + r.Blamed.Text + "   <- blamed");
                     }

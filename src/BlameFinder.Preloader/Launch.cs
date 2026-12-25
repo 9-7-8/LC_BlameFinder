@@ -57,7 +57,7 @@ namespace BlameFinderLaunch
             try { offset = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds; offsetKnown = offset > 0 && offset < 600; if (!offsetKnown) offset = 0; } catch { offset = 0; }
             On = true;
             Mark("Blame Finder's preloader started");
-            try { Logger.Listeners.Add(new Listener()); } catch { }
+            try { Logger.Listeners.Add(new Listener()); } catch { /* no listener: the stages read from log lines are missing, the rest still works */ }
         }
 
         /// <summary>The plugin's setting "Launch time and memory" (Parts section), read from its config file because
@@ -75,7 +75,7 @@ namespace BlameFinderLaunch
                         return !t.Substring(t.IndexOf('=') + 1).Trim().Equals("false", StringComparison.OrdinalIgnoreCase);
                 }
             }
-            catch { }
+            catch { /* no readable cfg (a first launch): the default applies */ }
             return true;
         }
 
@@ -131,7 +131,7 @@ namespace BlameFinderLaunch
                     }
                     else if (msg.StartsWith("Chainloader startup complete", StringComparison.Ordinal)) Mark("plugins loaded");
                 }
-                catch { }
+                catch { /* inside the log path: an error thrown here would be logged and come straight back */ }
             }
 
             public void Dispose() { }
@@ -166,7 +166,7 @@ namespace BlameFinderLaunch
                     if (!d.ContainsKey(key)) d[key] = Bundles.FromPluginsPath(info.Location);
                 }
             }
-            catch { }
+            catch { /* plugins that can't be listed are left out of the table */ }
             return d;
         }
 
@@ -249,7 +249,7 @@ namespace BlameFinderLaunch
                 c.cb = (uint)Marshal.SizeOf(typeof(Counters));
                 if (GetProcessMemoryInfo(GetCurrentProcess(), out c, c.cb)) return true;
             }
-            catch { }
+            catch { /* not Windows: memory shows as not measured */ }
             broken = true;
             return false;
         }

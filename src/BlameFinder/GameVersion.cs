@@ -25,7 +25,7 @@ namespace BlameFinderMod
 
         static void BeforeAwake(GameNetworkManager __instance)
         {
-            try { if (original < 0) original = __instance.gameVersionNum; } catch { }
+            try { if (original < 0) original = __instance.gameVersionNum; } catch { /* read-only: never break the game's own Awake */ }
         }
 
         /// <summary>"v81", or "v81 (mods changed the lobby version to 10031)"; null until GameNetworkManager exists.</summary>
